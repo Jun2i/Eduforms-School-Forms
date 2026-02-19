@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#4f46e5" />
+      <stop offset="1" stop-color="#3b82f6" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#g)" />
+  <g transform="translate(80,60)" fill="#fff" opacity="0.95">
+    <rect x="0" y="120" width="220" height="120" rx="8" opacity="0.12" />
+    <rect x="260" y="80" width="220" height="160" rx="8" opacity="0.14" />
+    <rect x="520" y="40" width="240" height="200" rx="8" opacity="0.16" />
+    <rect x="800" y="100" width="240" height="140" rx="8" opacity="0.12" />
+
+    <g transform="translate(40,40)">
+      <rect x="20" y="160" width="180" height="8" rx="4" />
+      <rect x="24" y="140" width="60" height="20" rx="3" />
+      <rect x="120" y="140" width="60" height="20" rx="3" />
+    </g>
+  </g>
+
+  <g fill="#fff" opacity="0.95" transform="translate(60,20)">
+    <text x="30" y="60" font-size="40" font-family="Segoe UI, Roboto, Arial" font-weight="700">SchoolForms</text>
+    <text x="30" y="100" font-size="18" font-family="Segoe UI, Roboto, Arial" >Request official school documents quickly</text>
+  </g>
+</svg>

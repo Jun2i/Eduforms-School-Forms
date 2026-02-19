@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <a href="{% url 'form_list' %}" class="breadcrumb-link">
+            <i class="fas fa-arrow-left"></i> Back to Forms
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-detail-wrapper">
+        <div class="form-detail-content">
+            <div class="form-detail-card">
+                <div class="form-detail-header">
+                    <div>
+                        <h1>{{ form.name }}</h1>
+                        <span class="badge badge-{{ form.category }}">
+                            {{ form.get_category_display }}
+                        </span>
+                    </div>
+                    <div class="form-status">
+                        {% if form.is_active %}
+                        <span class="status-badge status-active">
+                            <i class="fas fa-check-circle"></i> Available
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-detail-body">
+                    <section class="detail-section">
+                        <h2>Description</h2>
+                        <p>{{ form.description }}</p>
+                    </section>
+
+                    {% if form.purpose %}
+                    <section class="detail-section">
+                        <h2>Purpose</h2>
+                        <p>{{ form.purpose }}</p>
+                    </section>
+                    {% endif %}
+
+                    {% if form.instructions %}
+                    <section class="detail-section">
+                        <h2>Instructions</h2>
+                        <div class="instructions-content">
+                            {{ form.instructions|linebreaks }}
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    <section class="detail-section">
+                        <h2>Document Information</h2>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>File Format</label>
+                                <p>PDF/Document</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Category</label>
+                                <p>{{ form.get_category_display }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Last Updated</label>
+                                <p>{{ form.updated_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Status</label>
+                                <p class="status-text">
+                                    {% if form.is_active %}
+                                    <span class="status-active">Active</span>
+                                    {% else %}
+                                    <span class="status-inactive">Inactive</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-section">
+                        <h2>Requirements</h2>
+                        <div class="requirements-content">
+                            {% if form.requirements %}
+                            {{ form.requirements|linebreaks }}
+                            {% else %}
+                            <ul>
+                                <li>Valid school ID</li>
+                                <li>Current enrollment status</li>
+                                <li>Contact information</li>
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+
+                <div class="form-detail-footer">
+                    {% if user.is_authenticated %}
+                    {% if user_has_requested %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        You have already requested this form.
+                        <a href="{% url 'my_requests' %}">Check your requests</a>
+                    </div>
+                    <a href="{% url 'my_requests' %}" class="btn btn-secondary">
+                        View My Requests
+                    </a>
+                    {% else %}
+                    <a href="{% url 'request_form' form.pk %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-paper-plane"></i> Request This Form
+                    </a>
+                    {% endif %}
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-lock"></i>
+                        Please log in to request this form
+                    </div>
+                    <a href="{% url 'request_form' form.pk %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-right-to-bracket"></i> Login to Request
+                    </a>
+                    <a href="{% url 'signup' %}?next={% url 'request_form' form.pk %}"
+                        class="btn btn-outline btn-large">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <aside class="form-detail-sidebar">
+            <div class="sidebar-card">
+                <h3>Document Preview</h3>
+                <div class="document-preview">
+                    <i class="fas fa-file-pdf"></i>
+                    {% if "test certificate" in form.name|lower %}
+                        <p>Test Certification Form</p>
+                        <a href="/media/forms/Test_Certification_Form.pdf" target="_blank" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    {% elif "medical certificate" in form.name|lower %}
+                        <p>Medical Certification</p>
+                        <a href="/media/forms/sample_medical_certification.pdf" target="_blank" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    {% elif "good moral" in form.name|lower %}
+                        <p>Good Moral Certification</p>
+                        <a href="/media/forms/sample_good_moral_certification.pdf" target="_blank" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    {% elif "form 137" in form.name|lower %}
+                        <p>Form 137</p>
+                        <a href="/media/forms/Form_137.pdf" target="_blank" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    {% else %}
+                        <p>{{ form.document.name }}</p>
+                        <a href="{{ form.document.url }}" target="_blank" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>All Forms Catalog</h3>
+                <p>Download a complete catalog of all available forms offered.</p>
+                <a href="{% url 'download_forms_catalog' %}" class="btn btn-outline btn-full">
+                    <i class="fas fa-book"></i> Download Catalog
+                </a>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>Need Help?</h3>
+                <p>If you have questions about this form, contact the administration office.</p>
+                <a href="mailto:admin@school.com" class="btn btn-outline btn-full">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>Processing Time</h3>
+                <div class="processing-time">
+                    <i class="fas fa-clock"></i>
+                    <p>Usually processed within <strong>{{ form.processing_time }}</strong></p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

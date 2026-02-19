@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Forms{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        {% if system_settings.school_logo %}
+        <div class="page-header-content" style="display: flex; align-items: center; gap: 1.5rem;">
+            <img src="{{ system_settings.school_logo.url }}" alt="{{ system_settings.school_name }}" class="school-logo"
+                style="height: 80px; width: auto; background: white; padding: 5px; border-radius: 8px;">
+            <div>
+                <h1>Available Forms</h1>
+                <p>Browse and request school forms</p>
+            </div>
+        </div>
+        {% else %}
+        <h1>Available Forms</h1>
+        <p>Browse and request school forms</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-list-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <h3>Filter Forms</h3>
+
+                <div class="filter-group">
+                    <label>Search</label>
+                    <form method="get" class="search-form">
+                        <input type="text" name="search" placeholder="Search forms..." class="form-input"
+                            value="{{ search_query }}">
+                    </form>
+                </div>
+
+                <div class="filter-group">
+                    <label>Category</label>
+                    <div class="categories">
+                        <a href="?{% if search_query %}search={{ search_query }}{% endif %}"
+                            class="category-tag {% if not selected_category %}active{% endif %}">
+                            All Categories
+                        </a>
+                        {% for value, label in categories %}
+                        <a href="?category={{ value }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                            class="category-tag {% if selected_category == value %}active{% endif %}">
+                            {{ label }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group mt-4">
+                    <a href="{% url 'download_forms_catalog' %}" class="btn btn-primary btn-full">
+                        <i class="fas fa-book"></i> Download Catalog PDF
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="form-list-main">
+            {% if forms %}
+            <div class="forms-list">
+                {% for form in forms %}
+                <div class="form-list-item">
+                    <div class="form-list-icon">
+                        {% if "certificate" in form.name|lower or "test" in form.name|lower %}
+                        <img src="/static/img/certificate-thumb.svg" alt="{{ form.name }}">
+                        {% elif "medical" in form.name|lower %}
+                        <img src="/static/img/medical-thumb.svg" alt="{{ form.name }}">
+                        {% elif "moral" in form.name|lower or "good" in form.name|lower %}
+                        <img src="/static/img/morality-thumb.svg" alt="{{ form.name }}">
+                        {% elif "graduation" in form.name|lower %}
+                        <img src="/static/img/graduation-thumb.svg" alt="{{ form.name }}">
+                        {% elif form.category == "academic" %}
+                        <img src="/static/img/academic-thumb.svg" alt="{{ form.name }}">
+                        {% else %}
+                        <img src="/static/img/form-thumb.svg" alt="{{ form.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="form-list-header">
+                        <div>
+                            <h3>
+                                <a href="{% url 'form_detail' form.pk %}">{{ form.name }}</a>
+                            </h3>
+                            <span class="category-badge">{{ form.get_category_display }}</span>
+                        </div>
+                    </div>
+                    <div class="form-list-body">
+                        <p>{{ form.description }}</p>
+                    </div>
+                    <div class="form-list-footer">
+                        <small class="text-muted">Updated: {{ form.updated_at|date:"M d, Y" }}</small>
+                        <a href="{% url 'form_detail' form.pk %}" class="btn btn-small">
+                            View & Request <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>No forms found</h3>
+                <p>Try adjusting your search or filters</p>
+                <a href="?{% if selected_category %}{% endif %}" class="btn btn-primary">Reset Filters</a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+    // Auto-submit search on change
+    document.querySelectorAll('.category-tag').forEach(tag => {
+        tag.addEventListener('click', function (e) {
+            if (!this.href.includes('category=')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

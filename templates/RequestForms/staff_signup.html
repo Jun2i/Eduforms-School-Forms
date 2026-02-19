@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Sign Up{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+    <div class="auth-selector">
+        <a href="{% url 'signup' %}" class="auth-tab">
+            <i class="fas fa-user-graduate"></i> Student
+        </a>
+        <a href="{% url 'staff_signup' %}" class="auth-tab active">
+            <i class="fas fa-user-shield"></i> Staff/Admin
+        </a>
+    </div>
+
+    <div class="auth-card">
+        <h1>Staff Registration</h1>
+        <form method="post" action="{% url 'staff_signup' %}">
+            {% csrf_token %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="id_full_name">Full Name</label>
+                {{ form.full_name }}
+                {{ form.full_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_username">Staff ID</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password1">Password</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2">Confirm Password</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <div class="form-actions form-actions-center mt-4">
+                <button type="submit" class="btn btn-primary btn-compact"><i class="fas fa-user-plus"></i> Create
+                    Account</button>
+            </div>
+        </form>
+        <p class="text-center mt-3">Already have an account? <a href="{% url 'staff_login' %}">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

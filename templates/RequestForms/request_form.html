@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+
+{% block title %}Request {{ form.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <a href="{% url 'form_detail' form.pk %}" class="breadcrumb-link">
+            <i class="fas fa-arrow-left"></i> Back to {{ form.name }}
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-request-wrapper">
+        <div class="request-form-section">
+            <div class="request-card">
+                <div class="request-header">
+                    <h1>Request Form</h1>
+                    <p>{{ form.name }}</p>
+                </div>
+
+                <form method="post" class="request-form">
+                    {% csrf_token %}
+
+                    <div class="form-info-box">
+                        <h3>Form Information</h3>
+                        <div class="info-display">
+                            <div class="info-row">
+                                <label>Form Name</label>
+                                <p>{{ form.name }}</p>
+                            </div>
+                            <div class="info-row">
+                                <label>Category</label>
+                                <p>{{ form.get_category_display }}</p>
+                            </div>
+                            <div class="info-row">
+                                <label>Status</label>
+                                <p><span class="status-badge status-active">Available</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <fieldset class="form-fieldset">
+                        <legend>Student Information</legend>
+
+                        <div class="form-group">
+                            <label for="id_full_name_last">Full Name - Last</label>
+                            <input type="text" name="full_name_last" id="id_full_name_last" class="form-control"
+                                placeholder="Last Name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_full_name_first">Full Name - First</label>
+                            <input type="text" name="full_name_first" id="id_full_name_first" class="form-control"
+                                placeholder="First Name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_middle_name">Full Name - Middle</label>
+                            <input type="text" name="middle_name" id="id_middle_name" class="form-control"
+                                placeholder="Middle Name (optional)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ student_profile_form.roll_number.id_for_label }}">Student ID</label>
+                            {% if user.student_profile.roll_number %}
+                            <input type="text" class="form-control" value="{{ user.student_profile.roll_number }}"
+                                disabled>
+                            <input type="hidden" name="roll_number" value="{{ user.student_profile.roll_number }}">
+                            <small class="form-help">Unique identifier (cannot be changed)</small>
+                            {% else %}
+                            {{ student_profile_form.roll_number }}
+                            {{ student_profile_form.roll_number.errors }}
+                            <small class="form-help">Please enter your official Student ID. This will be linked to your
+                                profile.</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_date_of_birth">Date of Birth</label>
+                            {{ student_profile_form.date_of_birth }}
+                            {{ student_profile_form.date_of_birth.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_age">Age</label>
+                            <input type="number" name="age" id="id_age" class="form-control" min="0"
+                                placeholder="Auto-calc or enter manually">
+                            <small class="form-help">You may leave blank to let us calculate from DOB.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_gender">Gender</label>
+                            <select name="gender" id="id_gender" class="form-control">
+                                <option value="">Select...</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="prefer_not">Prefer not to say</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_year_section">Year &amp; Section / Program</label>
+                            <input type="text" name="year_section" id="id_year_section" class="form-control"
+                                placeholder="e.g., 3rd Year, BS Information Technology">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_email">Email Address</label>
+                            <input type="email" name="email" id="id_email" class="form-control"
+                                placeholder="you@school.edu or personal">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ student_profile_form.phone.id_for_label }}">Mobile Number</label>
+                            {{ student_profile_form.phone }}
+                            {{ student_profile_form.phone.errors }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_address">Address</label>
+                            <textarea name="address" id="id_address" class="form-control" rows="3"
+                                placeholder="Current home address"></textarea>
+                        </div>
+
+                        <fieldset class="form-subfieldset">
+                            <legend>Guardian / Parent Information</legend>
+                            <div class="form-group">
+                                <label for="id_guardian_name">Name</label>
+                                <input type="text" name="guardian_name" id="id_guardian_name" class="form-control"
+                                    placeholder="Guardian or parent full name">
+                            </div>
+                            <div class="form-group">
+                                <label for="id_guardian_contact">Contact Number</label>
+                                <input type="text" name="guardian_contact" id="id_guardian_contact" class="form-control"
+                                    placeholder="Guardian contact number">
+                            </div>
+                            <div class="form-group">
+                                <label for="id_guardian_relationship">Relationship</label>
+                                <input type="text" name="guardian_relationship" id="id_guardian_relationship"
+                                    class="form-control" placeholder="e.g., Mother, Father, Guardian">
+                            </div>
+                        </fieldset>
+
+                    </fieldset>
+
+                    <fieldset class="form-fieldset">
+                        <legend>Request Details</legend>
+
+                        <div class="form-group">
+                            <label for="{{ form_request_form.delivery_mode.id_for_label }}">Delivery Plan</label>
+                            {{ form_request_form.delivery_mode }}
+                            {% if form_request_form.delivery_mode.errors %}
+                            <div class="form-error">
+                                {{ form_request_form.delivery_mode.errors }}
+                            </div>
+                            {% endif %}
+                            <small class="form-help">Choose how you want to receive the document</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_reason_for_request">Reason for Request <span
+                                    class="text-muted">(Optional)</span></label>
+                            {{ form_request_form.reason_for_request }}
+                            {% if form_request_form.reason_for_request.errors %}
+                            <div class="form-error">
+                                {{ form_request_form.reason_for_request.errors }}
+                            </div>
+                            {% endif %}
+                            <small class="form-help">Tell us why you need this form (e.g., for scholarship application,
+                                employment verification)</small>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="form-fieldset">
+                        <legend>Terms & Conditions</legend>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label" for="id_confirm_accurate">
+                                <input type="checkbox" name="confirm_accurate" id="id_confirm_accurate" required>
+                                I confirm that the information provided is accurate
+                            </label>
+                            <label class="checkbox-label" for="id_understand_processing">
+                                <input type="checkbox" name="understand_processing" id="id_understand_processing"
+                                    required>
+                                I understand this form will be processed within 24 hours
+                            </label>
+                            <label class="checkbox-label" for="id_agree_terms">
+                                <input type="checkbox" name="agree_terms" id="id_agree_terms" required>
+                                I agree to the terms of use
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-check"></i> Submit Request
+                        </button>
+                        <a href="{% url 'form_detail' form.pk %}" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <aside class="request-sidebar">
+            <div class="sidebar-card">
+                <h3>What's Next?</h3>
+                <ol class="steps-list">
+                    <li>Submit your request</li>
+                    <li>School reviews your request</li>
+                    <li>You'll receive approval/rejection</li>
+                    <li>Download your form</li>
+                </ol>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>Important Notes</h3>
+                <ul class="notes-list">
+                    <li>Requests are processed within 24 hours</li>
+                    <li>You'll be notified via email</li>
+                    <li>Each student can request form once</li>
+                    <li>Forms are valid for 1 year</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-card highlight">
+                <h3>Need Urgent Processing?</h3>
+                <p>Contact the administration office for expedited processing.</p>
+                <a href="mailto:admin@school.com" class="btn btn-outline btn-full">
+                    Email Admin
+                </a>
+            </div>
+        </aside>
+    </div>
+</div>
+
+{% endblock %}

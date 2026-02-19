@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}User Roles & Permissions - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-users"></i> User Roles & Permissions</h1>
+        <p>Define and manage user roles and their permissions</p>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 30px; margin-bottom: 50px;">
+    <!-- Admin Navigation -->
+    <div style="display: flex; gap: 20px;">
+        <div style="flex: 0 0 200px;">
+            <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; position: sticky; top: 20px;">
+                <h4 style="margin-top: 0; color: var(--primary-color);">Admin Panel</h4>
+                <nav style="display: flex; flex-direction: column; gap: 5px;">
+                    <a href="{% url 'admin_system_settings' %}" style="display: block; padding: 10px 15px; color: #333; border-radius: 4px; text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-cogs"></i> General Settings
+                    </a>
+                    <a href="#" style="display: block; padding: 10px 15px; background: var(--primary-color); color: white; border-radius: 4px; text-decoration: none;">
+                        <i class="fas fa-users"></i> User Roles
+                    </a>
+                    <a href="{% url 'admin_request_statuses' %}" style="display: block; padding: 10px 15px; color: #333; border-radius: 4px; text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-tasks"></i> Request Statuses
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Roles List -->
+        <div style="flex: 1;">
+            <div style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 25px;">
+                <h3 style="color: var(--primary-color); margin-top: 0;">System Roles</h3>
+                <p style="color: #666; margin-bottom: 20px;">Manage the roles available in your system and their permissions.</p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    {% for role in roles %}
+                    <div style="border: 2px solid #e6e6e6; border-radius: 8px; padding: 20px; transition: all 0.3s; cursor: pointer;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                            <h4 style="margin: 0; color: var(--primary-color);">{{ role.get_role_display }}</h4>
+                            <span style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; color: #666;">
+                                {% if role.role == 'admin' %}<i class="fas fa-crown"></i>{% elif role.role == 'registrar' %}<i class="fas fa-certificate"></i>{% elif role.role == 'staff' %}<i class="fas fa-briefcase"></i>{% else %}<i class="fas fa-user"></i>{% endif %}
+                            </span>
+                        </div>
+
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 15px 0;">{{ role.description|default:"No description provided" }}</p>
+
+                        <!-- Permissions Summary -->
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 4px; margin-bottom: 15px; font-size: 0.85em;">
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                {% if role.can_manage_settings %}<span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 3px;"><i class="fas fa-cog"></i> Settings</span>{% endif %}
+                                {% if role.can_manage_users %}<span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 3px;"><i class="fas fa-users"></i> Users</span>{% endif %}
+                                {% if role.can_approve_requests %}<span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 3px;"><i class="fas fa-check"></i> Approve</span>{% endif %}
+                                {% if role.can_view_analytics %}<span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 3px;"><i class="fas fa-chart-bar"></i> Analytics</span>{% endif %}
+                                {% if role.can_submit_requests %}<span style="background: #27ae60; color: white; padding: 4px 8px; border-radius: 3px;"><i class="fas fa-edit"></i> Submit</span>{% endif %}
+                            </div>
+                        </div>
+
+                        <a href="{% url 'admin_role_edit' role.id %}" class="btn btn-primary" style="width: 100%; display: block; text-align: center; text-decoration: none; padding: 10px;">
+                            <i class="fas fa-edit"></i> Edit Permissions
+                        </a>
+                    </div>
+                    {% empty %}
+                    <p style="color: #999; grid-column: 1/-1;">No roles found. Please create roles in the database.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Role Guidelines -->
+            <div style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 25px; margin-top: 25px;">
+                <h3 style="color: var(--primary-color); margin-top: 0;">Role Guidelines</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="padding: 15px; background: #f0f8ff; border-left: 4px solid #3498db; border-radius: 4px;">
+                        <h5 style="margin-top: 0; color: #3498db;"><i class="fas fa-crown"></i> Administrator</h5>
+                        <p style="font-size: 0.9em; color: #333; margin: 0;">Full system access. Can manage all settings, users, and requests.</p>
+                    </div>
+
+                    <div style="padding: 15px; background: #f0fff0; border-left: 4px solid #27ae60; border-radius: 4px;">
+                        <h5 style="margin-top: 0; color: #27ae60;"><i class="fas fa-certificate"></i> Registrar</h5>
+                        <p style="font-size: 0.9em; color: #333; margin: 0;">Can manage forms, approve requests, and view analytics.</p>
+                    </div>
+
+                    <div style="padding: 15px; background: #fff8f0; border-left: 4px solid #f39c12; border-radius: 4px;">
+                        <h5 style="margin-top: 0; color: #f39c12;"><i class="fas fa-briefcase"></i> Staff</h5>
+                        <p style="font-size: 0.9em; color: #333; margin: 0;">Can process requests and verify student information.</p>
+                    </div>
+
+                    <div style="padding: 15px; background: #f5f5f5; border-left: 4px solid #95a5a6; border-radius: 4px;">
+                        <h5 style="margin-top: 0; color: #95a5a6;"><i class="fas fa-user"></i> Student</h5>
+                        <p style="font-size: 0.9em; color: #333; margin: 0;">Can submit requests and view their own requests.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        filter: brightness(0.9);
+    }
+
+    @media (max-width: 768px) {
+        div[style*="display: flex; gap: 20px"] {
+            flex-direction: column;
+        }
+
+        div[style*="flex: 0 0 200px"] {
+            flex: 1 !important;
+        }
+    }
+</style>
+{% endblock %}

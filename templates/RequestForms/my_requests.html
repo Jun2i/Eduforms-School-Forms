@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}My Form Requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>My Form Requests</h1>
+        <p>Track all your submitted form requests</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="requests-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <h3>Filter Requests</h3>
+
+                <div class="filter-group">
+                    <label>Status</label>
+                    <div class="status-filters">
+                        <a href="{% url 'my_requests' %}"
+                            class="status-filter {% if not selected_status %}active{% endif %}">
+                            <i class="fas fa-list"></i> All Requests
+                        </a>
+                        {% for value, label in status_choices %}
+                        <a href="?status={{ value }}"
+                            class="status-filter {% if selected_status == value %}active{% endif %}">
+                            <span class="status-dot status-{{ value }}"></span>
+                            {{ label }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-group mt-4">
+                    <a href="{% url 'form_list' %}" class="btn btn-primary btn-full">
+                        <i class="fas fa-plus"></i> Request New Form
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="requests-main">
+            {% if requests %}
+            <div class="requests-list">
+                {% for form_request in requests %}
+                <div class="request-item">
+                    <div class="request-item-header">
+                        <div class="request-title">
+                            <h3>
+                                <a href="{% url 'request_detail' form_request.pk %}">
+                                    {{ form_request.form.name }}
+                                </a>
+                            </h3>
+                            <span class="category-badge">{{ form_request.form.get_category_display }}</span>
+                            <span class="delivery-badge status-badge status-processing"><i class="fas fa-truck-loading"></i> {{ form_request.get_delivery_mode_display }}</span>
+                        </div>
+                        <span class="status-badge status-{{ form_request.status }}">
+                            {{ form_request.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="request-item-body">
+                        <div class="request-timeline">
+                            <div class="timeline-item">
+                                <span class="timeline-label">Requested</span>
+                                <span class="timeline-date">{{ form_request.requested_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            {% if form_request.approved_at %}
+                            <div class="timeline-item">
+                                <span class="timeline-label">Approved</span>
+                                <span class="timeline-date">{{ form_request.approved_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            {% endif %}
+                            {% if form_request.completed_at %}
+                            <div class="timeline-item">
+                                <span class="timeline-label">Completed</span>
+                                <span class="timeline-date">{{ form_request.completed_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if form_request.reason_for_request %}
+                        <div class="request-reason">
+                            <strong>Reason:</strong> {{ form_request.reason_for_request }}
+                        </div>
+                        {% endif %}
+
+                        {% if form_request.notes %}
+                        <div class="request-notes">
+                            <strong>Notes:</strong> {{ form_request.notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="request-item-footer">
+                        <a href="{% url 'request_detail' form_request.pk %}" class="btn btn-small">
+                            View Details <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'download_receipt' form_request.pk %}" class="btn btn-small btn-outline">
+                            <i class="fas fa-file-pdf"></i> Receipt
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No form requests yet</h3>
+                <p>Start by requesting a form from our available forms</p>
+                <a href="{% url 'form_list' %}" class="btn btn-primary">
+                    Browse Available Forms
+                </a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Status Configuration - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-tasks"></i> Request Status Configuration</h1>
+        <p>Manage the request processing statuses and tracking options</p>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 30px; margin-bottom: 50px;">
+    <!-- Admin Navigation -->
+    <div style="display: flex; gap: 20px;">
+        <div style="flex: 0 0 200px;">
+            <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; position: sticky; top: 20px;">
+                <h4 style="margin-top: 0; color: var(--primary-color);">Admin Panel</h4>
+                <nav style="display: flex; flex-direction: column; gap: 5px;">
+                    <a href="{% url 'admin_system_settings' %}" style="display: block; padding: 10px 15px; color: #333; border-radius: 4px; text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-cogs"></i> General Settings
+                    </a>
+                    <a href="{% url 'admin_roles_management' %}" style="display: block; padding: 10px 15px; color: #333; border-radius: 4px; text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-users"></i> User Roles
+                    </a>
+                    <a href="#" style="display: block; padding: 10px 15px; background: var(--primary-color); color: white; border-radius: 4px; text-decoration: none;">
+                        <i class="fas fa-tasks"></i> Request Statuses
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Status Configuration -->
+        <div style="flex: 1;">
+            <div style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 25px; margin-bottom: 25px;">
+                <h3 style="color: var(--primary-color); margin-top: 0;">Request Processing Statuses</h3>
+                <p style="color: #666; margin-bottom: 25px;">
+                    Configure the different statuses that form requests can have throughout their lifecycle. Each status represents a stage in the request processing workflow.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <!-- Pending Status -->
+                    <div style="border: 2px solid #FFC107; border-radius: 8px; padding: 20px; background: #FFFAF0;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-hourglass-start" style="font-size: 24px; color: #FFC107;"></i>
+                            <h4 style="margin: 0;">Pending</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Initial state when request is first submitted. Awaiting verification and processing.</p>
+                        <div style="background: #FFC107; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+
+                    <!-- Verified Status -->
+                    <div style="border: 2px solid #17A2B8; border-radius: 8px; padding: 20px; background: #F0F8FF;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-user-check" style="font-size: 24px; color: #17A2B8;"></i>
+                            <h4 style="margin: 0;">Verified</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Student information has been verified. Ready for actual processing.</p>
+                        <div style="background: #17A2B8; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+
+                    <!-- Processing Status -->
+                    <div style="border: 2px solid #007BFF; border-radius: 8px; padding: 20px; background: #F8F9FF;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-spinner" style="font-size: 24px; color: #007BFF;"></i>
+                            <h4 style="margin: 0;">Processing</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Document is being prepared and processed. Expected to be completed soon.</p>
+                        <div style="background: #007BFF; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+
+                    <!-- Ready for Release Status -->
+                    <div style="border: 2px solid #28A745; border-radius: 8px; padding: 20px; background: #F0FFF0;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-box-open" style="font-size: 24px; color: #28A745;"></i>
+                            <h4 style="margin: 0;">Ready for Release</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Document is ready to be picked up or sent. Waiting for student action.</p>
+                        <div style="background: #28A745; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+
+                    <!-- Completed Status -->
+                    <div style="border: 2px solid #20C997; border-radius: 8px; padding: 20px; background: #F0FFF8;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-check-circle" style="font-size: 24px; color: #20C997;"></i>
+                            <h4 style="margin: 0;">Completed</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Request has been completed and delivered to student.</p>
+                        <div style="background: #20C997; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+
+                    <!-- Rejected Status -->
+                    <div style="border: 2px solid #DC3545; border-radius: 8px; padding: 20px; background: #FFF0F0;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <i class="fas fa-times-circle" style="font-size: 24px; color: #DC3545;"></i>
+                            <h4 style="margin: 0;">Rejected</h4>
+                        </div>
+                        <p style="color: #666; font-size: 0.9em; margin: 0 0 10px 0;">Request was rejected due to invalid information or other reasons.</p>
+                        <div style="background: #DC3545; color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.85em; display: inline-block;">
+                            <i class="fas fa-check"></i> Student Notified
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Workflow Documentation -->
+            <div style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 25px;">
+                <h3 style="color: var(--primary-color); margin-top: 0;">Request Workflow</h3>
+                <p style="color: #666; margin-bottom: 20px;">
+                    The typical flow of a form request through the system:
+                </p>
+
+                <div style="position: relative; padding: 30px 0;">
+                    <!-- Workflow Diagram -->
+                    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px; align-items: center;">
+                        <!-- Pending -->
+                        <div style="text-align: center;">
+                            <div style="background: #FFC107; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <i class="fas fa-hourglass-start" style="font-size: 20px;"></i>
+                            </div>
+                            <small style="font-weight: 500;">Pending</small>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; justify-content: center;">
+                            <i class="fas fa-arrow-right" style="color: #ddd; font-size: 20px;"></i>
+                        </div>
+
+                        <!-- Verified -->
+                        <div style="text-align: center;">
+                            <div style="background: #17A2B8; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <i class="fas fa-user-check" style="font-size: 20px;"></i>
+                            </div>
+                            <small style="font-weight: 500;">Verified</small>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; justify-content: center;">
+                            <i class="fas fa-arrow-right" style="color: #ddd; font-size: 20px;"></i>
+                        </div>
+
+                        <!-- Processing -->
+                        <div style="text-align: center;">
+                            <div style="background: #007BFF; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <i class="fas fa-spinner" style="font-size: 20px;"></i>
+                            </div>
+                            <small style="font-weight: 500;">Processing</small>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; justify-content: center;">
+                            <i class="fas fa-arrow-right" style="color: #ddd; font-size: 20px;"></i>
+                        </div>
+
+                        <!-- Ready -->
+                        <div style="text-align: center;">
+                            <div style="background: #28A745; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <i class="fas fa-box-open" style="font-size: 20px;"></i>
+                            </div>
+                            <small style="font-weight: 500;">Ready</small>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; justify-content: center;">
+                            <i class="fas fa-arrow-right" style="color: #ddd; font-size: 20px;"></i>
+                        </div>
+
+                        <!-- Completed -->
+                        <div style="text-align: center;">
+                            <div style="background: #20C997; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <i class="fas fa-check-circle" style="font-size: 20px;"></i>
+                            </div>
+                            <small style="font-weight: 500;">Completed</small>
+                        </div>
+
+                        <!-- Reject Branch -->
+                        <div style="grid-column: 3; text-align: center; margin-top: 30px;">
+                            <small style="color: #DC3545;">Can Reject</small>
+                            <div style="background: #FFF0F0; border: 2px dashed #DC3545; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                                <i class="fas fa-times-circle" style="color: #DC3545; font-size: 20px;"></i>
+                                <div style="font-size: 0.85em; color: #DC3545; margin-top: 5px;">Rejected</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h5 style="margin-top: 0; color: #333;">Key Points:</h5>
+                    <ul style="color: #666; font-size: 0.9em; margin: 0;">
+                        <li>All status transitions automatically notify the student if enabled</li>
+                        <li>Requests can be rejected at any stage if issues are found</li>
+                        <li>Processing time depends on form type and current workload</li>
+                        <li>Deadline monitoring helps ensure timely completion</li>
+                        <li>Completed requests are archived after configured period</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+    }
+
+    @media (max-width: 768px) {
+        div[style*="display: flex; gap: 20px"] {
+            flex-direction: column;
+        }
+
+        div[style*="flex: 0 0 200px"] {
+            flex: 1 !important;
+        }
+
+        div[style*="grid-template-columns: repeat(6, 1fr)"] {
+            grid-template-columns: 1fr !important;
+            gap: 0 !important;
+        }
+
+        div[style*="position: relative; padding: 30px 0"] {
+            padding: 20px 0 !important;
+        }
+    }
+</style>
+{% endblock %}

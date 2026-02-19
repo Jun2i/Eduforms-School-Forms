@@ -1,0 +1,782 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.views.generic import ListView, DetailView, CreateView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponse
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login as auth_login, authenticate
+from django.contrib.auth.models import User
+from .models import (Form, FormRequest, StudentProfile, SystemSettings, Role, 
+                     UserRoleAssignment, NotificationSettings)
+from .forms import (FormRequestForm, SignUpForm, StudentProfileUpdateForm, StaffSignUpForm,
+                    SystemSettingsForm, RoleForm, NotificationSettingsForm)
+
+def staff_signup(request):
+    """Registration for administrative staff"""
+    if request.method == 'POST':
+        form = StaffSignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            auth_login(request, user)
+            messages.success(request, 'Staff account created successfully.')
+            return redirect('home')
+    else:
+        form = StaffSignUpForm()
+    return render(request, 'RequestForms/staff_signup.html', {'form': form})
+
+
+def staff_login(request):
+    """Authentication for administrative staff"""
+    if request.method == 'POST':
+        from django.contrib.auth.forms import AuthenticationForm
+        form = AuthenticationForm(data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            if user.is_staff:
+                auth_login(request, user)
+                messages.success(request, f'Welcome back, {user.username}!')
+                return redirect('home')
+            else:
+                messages.error(request, 'This account does not have staff privileges.')
+        else:
+            messages.error(request, 'Invalid username or password.')
+    else:
+        from django.contrib.auth.forms import AuthenticationForm
+        form = AuthenticationForm()
+    return render(request, 'RequestForms/staff_login.html', {'form': form})
+
+def home(request):
+    """Home page with featured forms"""
+    forms = Form.objects.filter(is_active=True)[:6]
+    
+    # Calendar Events
+    calendar_events = []
+    if request.user.is_authenticated:
+        user_requests = FormRequest.objects.filter(
+            student=request.user, 
+            expected_release_date__isnull=False
+        ).exclude(status='rejected')
+        
+        for req in user_requests:
+            calendar_events.append({
+                'title': f"{req.form.name} ({req.get_status_display()})",
+                'start': req.expected_release_date.strftime('%Y-%m-%d'),
+                'url': f"/requests/{req.pk}/",
+                'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
+                'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
+            })
+            
+    import json
+    context = {
+        'featured_forms': forms,
+        'total_forms': Form.objects.filter(is_active=True).count(),
+        'total_requests': FormRequest.objects.count(),
+        'calendar_events': json.dumps(calendar_events),
+    }
+    return render(request, 'RequestForms/home.html', context)
+
+
+@login_required(login_url='login')
+def profile_view(request):
+    """User profile management with profile picture upload"""
+    import json
+    from django.http import JsonResponse
+    from django.core.files.storage import default_storage
+    
+    student_profile, created = StudentProfile.objects.get_or_create(user=request.user)
+    
+    # Handle AJAX profile picture upload
+    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        # Handle profile picture delete request
+        if request.POST.get('delete_profile_picture'):
+            if student_profile.profile_picture:
+                # Delete the old file
+                try:
+                    if default_storage.exists(student_profile.profile_picture.name):
+                        default_storage.delete(student_profile.profile_picture.name)
+                except Exception as e:
+                    print(f"Error deleting file: {e}")
+                
+                # Clear the database reference
+                student_profile.profile_picture.delete(save=False)
+                student_profile.save()
+            return JsonResponse({'success': True, 'message': 'Profile picture removed'})
+        
+        # Handle profile picture upload via AJAX
+        if 'profile_picture' in request.FILES:
+            profile_picture = request.FILES['profile_picture']
+            
+            # Validate file
+            max_size = 2 * 1024 * 1024  # 2MB
+            allowed_types = ['image/jpeg', 'image/png']
+            allowed_extensions = ['.jpg', '.jpeg', '.png']
+            
+            # Check file size
+            if profile_picture.size > max_size:
+                return JsonResponse({
+                    'success': False,
+                    'error': f'File size exceeds {max_size // (1024*1024)}MB limit'
+                }, status=400)
+            
+            # Check file type
+            if profile_picture.content_type not in allowed_types:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Only JPEG and PNG images are allowed'
+                }, status=400)
+            
+            # Check file extension
+            import os
+            file_ext = os.path.splitext(profile_picture.name)[1].lower()
+            if file_ext not in allowed_extensions:
+                return JsonResponse({
+                    'success': False,
+                    'error': f'Invalid file extension. Allowed: {", ".join(allowed_extensions)}'
+                }, status=400)
+            
+            # Delete old profile picture if exists
+            if student_profile.profile_picture:
+                try:
+                    if default_storage.exists(student_profile.profile_picture.name):
+                        default_storage.delete(student_profile.profile_picture.name)
+                except Exception as e:
+                    print(f"Error deleting old file: {e}")
+            
+            # Save the new profile picture
+            try:
+                student_profile.profile_picture = profile_picture
+                student_profile.save()
+                
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Profile picture updated successfully',
+                    'image_url': student_profile.profile_picture.url,
+                    'student_name': f"{request.user.first_name} {request.user.last_name}",
+                    'student_id': student_profile.roll_number or request.user.username
+                })
+            except Exception as e:
+                return JsonResponse({
+                    'success': False,
+                    'error': f'Failed to save profile picture: {str(e)}'
+                }, status=500)
+        
+        # If no file/action specified in AJAX request, return error
+        return JsonResponse({
+            'success': False,
+            'error': 'No action specified'
+        }, status=400)
+    
+    # Handle regular form submission (non-AJAX)
+    if request.method == 'POST':
+        form = StudentProfileUpdateForm(request.POST, request.FILES, instance=student_profile)
+        if form.is_valid():
+            # Save all profile fields (form handles all fields including profile_picture)
+            form.save()
+
+            # Update User fields that are edited in the template
+            first = request.POST.get('first_name', '').strip()
+            last = request.POST.get('last_name', '').strip()
+            email = request.POST.get('email', '').strip()
+            
+            user = request.user
+            if first:
+                user.first_name = first
+            if last:
+                user.last_name = last
+            if email:
+                user.email = email
+            user.save()
+
+            messages.success(request, 'Profile updated successfully.')
+            return redirect('profile')
+        else:
+            # Show form errors
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{field}: {error}')
+    else:
+        form = StudentProfileUpdateForm(instance=student_profile)
+    
+    context = {
+        'student_profile': student_profile,
+        'form': form,
+        'user': request.user,
+    }
+    return render(request, 'RequestForms/profile.html', context)
+
+
+@login_required(login_url='login')
+def settings_view(request):
+    """User account settings and notification preferences"""
+    user = request.user
+    
+    # Get or create notification settings for the user
+    notification_settings, created = NotificationSettings.objects.get_or_create(user=user)
+    
+    if request.method == 'POST':
+        form = NotificationSettingsForm(request.POST, instance=notification_settings)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your notification settings have been updated successfully!')
+            return redirect('settings')
+    else:
+        form = NotificationSettingsForm(instance=notification_settings)
+    
+    context = {
+        'notification_form': form,
+        'notification_settings': notification_settings,
+    }
+    return render(request, 'RequestForms/settings.html', context)
+
+
+def check_admin_permission(user):
+    """Check if user has admin access"""
+    if not user.is_authenticated or not user.is_staff:
+        return False
+    try:
+        role_assignment = UserRoleAssignment.objects.get(user=user)
+        return role_assignment.role.role in ['admin', 'registrar']
+    except UserRoleAssignment.DoesNotExist:
+        return user.is_superuser
+
+
+@login_required(login_url='login')
+def admin_system_settings(request):
+    """Admin settings for system configuration"""
+    if not check_admin_permission(request.user):
+        messages.error(request, 'You do not have permission to access admin settings.')
+        return redirect('home')
+    
+    settings = SystemSettings.get_settings()
+    
+    if request.method == 'POST':
+        form = SystemSettingsForm(request.POST, request.FILES, instance=settings)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'System settings have been updated successfully!')
+            return redirect('admin_system_settings')
+    else:
+        form = SystemSettingsForm(instance=settings)
+    
+    context = {
+        'form': form,
+        'settings': settings,
+        'form_title': 'System Settings',
+        'section': 'General Settings'
+    }
+    return render(request, 'RequestForms/admin_settings.html', context)
+
+
+@login_required(login_url='login')
+def admin_roles_management(request):
+    """Admin panel for managing user roles and permissions"""
+    if not check_admin_permission(request.user):
+        messages.error(request, 'You do not have permission to access this page.')
+        return redirect('home')
+    
+    roles = Role.objects.all()
+    
+    context = {
+        'roles': roles,
+        'section': 'User Roles',
+        'page_title': 'User Roles & Permissions Management'
+    }
+    return render(request, 'RequestForms/admin_roles.html', context)
+
+
+@login_required(login_url='login')
+def admin_role_edit(request, role_id):
+    """Edit a specific role's permissions"""
+    if not check_admin_permission(request.user):
+        messages.error(request, 'You do not have permission to access this page.')
+        return redirect('home')
+    
+    role = get_object_or_404(Role, pk=role_id)
+    
+    if request.method == 'POST':
+        form = RoleForm(request.POST, instance=role)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Role "{role.get_role_display()}" has been updated successfully!')
+            return redirect('admin_roles_management')
+    else:
+        form = RoleForm(instance=role)
+    
+    context = {
+        'form': form,
+        'role': role,
+        'section': 'User Roles',
+    }
+    return render(request, 'RequestForms/admin_role_edit.html', context)
+
+
+@login_required(login_url='login')
+def admin_request_statuses(request):
+    """Admin panel for managing request statuses"""
+    if not check_admin_permission(request.user):
+        messages.error(request, 'You do not have permission to access this page.')
+        return redirect('home')
+    
+    from .models import RequestStatus
+    
+    statuses = RequestStatus.objects.all()
+    
+    context = {
+        'statuses': statuses,
+        'section': 'Request Management',
+        'page_title': 'Request Status Configuration'
+    }
+    return render(request, 'RequestForms/admin_statuses.html', context)
+
+
+def form_list(request):
+    """Display all available forms with filtering"""
+    forms = Form.objects.filter(is_active=True)
+    category = request.GET.get('category')
+    search = request.GET.get('search')
+    
+    if category:
+        forms = forms.filter(category=category)
+    if search:
+        forms = forms.filter(name__icontains=search) | forms.filter(description__icontains=search)
+    
+    categories = Form.FORM_CATEGORIES
+    
+    # Get system settings for logo
+    system_settings = SystemSettings.get_settings()
+    
+    context = {
+        'forms': forms,
+        'categories': categories,
+        'selected_category': category,
+        'search_query': search,
+        'system_settings': system_settings,
+    }
+    return render(request, 'RequestForms/form_list.html', context)
+
+
+def form_detail(request, pk):
+    """View details of a specific form"""
+    form = get_object_or_404(Form, pk=pk)
+    # Allow multiple requests - don't check if user has already requested
+    user_has_requested = False
+    
+    context = {
+        'form': form,
+        'user_has_requested': user_has_requested,
+    }
+    return render(request, 'RequestForms/form_detail.html', context)
+
+
+@login_required(login_url='login')
+def request_form(request, pk):
+    """Handle form request submission"""
+    form = get_object_or_404(Form, pk=pk)
+    
+    # Check if user already requested this form - ALLOW MULTIPLE
+    # existing_request = FormRequest.objects.filter(form=form, student=request.user).first()
+    # if existing_request:
+    #     messages.warning(request, 'You have already requested this form.')
+    #     return redirect('form_detail', pk=pk)
+    
+    # Get or create student profile
+    student_profile, created = StudentProfile.objects.get_or_create(user=request.user)
+    
+    if request.method == 'POST':
+        form_request_form = FormRequestForm(request.POST)
+        student_profile_form = StudentProfileUpdateForm(request.POST, request.FILES, instance=student_profile)
+        
+        if form_request_form.is_valid() and student_profile_form.is_valid():
+            # Save student profile info first
+            profile = student_profile_form.save(commit=False)
+            
+            # Manually handle fields not in the form but present in POST
+            # 1. Update User first/last name
+            first_name = request.POST.get('full_name_first', '').strip()
+            last_name = request.POST.get('full_name_last', '').strip()
+            
+            user_updated = False
+            if first_name and first_name != request.user.first_name:
+                request.user.first_name = first_name
+                user_updated = True
+            if last_name and last_name != request.user.last_name:
+                request.user.last_name = last_name
+                user_updated = True
+            
+            # Update email if provided
+            email = request.POST.get('email', '').strip()
+            if email and email != request.user.email:
+                request.user.email = email
+                user_updated = True
+                
+            if user_updated:
+                request.user.save()
+            
+            # 2. Map year_section to class_section if provided and class_section is empty
+            year_section = request.POST.get('year_section', '').strip()
+            if year_section:
+                profile.class_section = year_section
+                # You might want to parse this into year_level and program if possible, 
+                # but for now storing in class_section ensures data isn't lost.
+            
+            profile.save()
+            
+            # Save request
+            form_request = form_request_form.save(commit=False)
+            form_request.form = form
+            form_request.student = request.user
+            form_request.save()
+            
+            messages.success(request, 'Form request submitted successfully!')
+            return redirect('my_requests')
+        else:
+            # Debug: Print errors to console
+            print("Form Request Errors:", form_request_form.errors)
+            print("Student Profile Errors:", student_profile_form.errors)
+            
+            # Show specific errors to user
+            for field, errors in form_request_form.errors.items():
+                for error in errors:
+                    messages.error(request, f"Request Error ({field}): {error}")
+            
+            for field, errors in student_profile_form.errors.items():
+                for error in errors:
+                    messages.error(request, f"Profile Error ({field}): {error}")
+    else:
+        form_request_form = FormRequestForm()
+        student_profile_form = StudentProfileUpdateForm(instance=student_profile)
+    
+    context = {
+        'form': form,
+        'form_request_form': form_request_form,
+        'student_profile_form': student_profile_form,
+    }
+    return render(request, 'RequestForms/request_form.html', context)
+
+
+@login_required(login_url='login')
+def my_requests(request):
+    """Display user's form requests"""
+    user_requests = FormRequest.objects.filter(student=request.user)
+    status = request.GET.get('status')
+    
+    if status:
+        user_requests = user_requests.filter(status=status)
+    
+    context = {
+        'requests': user_requests,
+        'status_choices': FormRequest.STATUS_CHOICES,
+        'selected_status': status,
+    }
+    return render(request, 'RequestForms/my_requests.html', context)
+
+
+@login_required(login_url='login')
+def request_detail(request, pk):
+    """View details of a specific request"""
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    # Check if user owns this request
+    if form_request.student != request.user and not request.user.is_staff:
+        messages.error(request, 'You do not have permission to view this request.')
+        return redirect('my_requests')
+    
+    context = {
+        'form_request': form_request,
+    }
+    return render(request, 'RequestForms/request_detail.html', context)
+
+
+def signup(request):
+    """User registration using Student ID instead of username"""
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            auth_login(request, user)
+            messages.success(request, 'Account created and logged in.')
+            return redirect('home')
+    else:
+        form = SignUpForm()
+    return render(request, 'RequestForms/signup.html', {'form': form})
+
+
+from django.contrib.auth import logout
+
+def logout_view(request):
+    """Log out user and redirect to home"""
+    logout(request)
+    messages.success(request, 'Successfully logged out. Goodbye!')
+    return redirect('home')
+
+
+def student_login(request):
+    """Authenticate using Student ID (can be username or roll_number)"""
+    if request.method == 'POST':
+        student_id = request.POST.get('student_id', '').strip()
+        password = request.POST.get('password', '').strip()
+        
+        if not student_id or not password:
+            messages.error(request, 'Please provide both Student ID and password.')
+            return render(request, 'RequestForms/login.html')
+
+        # 1. Try to authenticate directly using student_id as the username
+        user = authenticate(request, username=student_id, password=password)
+        
+        # 2. If that fails, try looking up via StudentProfile's roll_number
+        if user is None:
+            try:
+                profile = StudentProfile.objects.select_related('user').get(roll_number=student_id)
+                user = authenticate(request, username=profile.user.username, password=password)
+            except StudentProfile.DoesNotExist:
+                pass
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, 'This account is disabled.')
+            else:
+                auth_login(request, user)
+                messages.success(request, f'Welcome back, {user.first_name or user.username}!')
+                return redirect('home')
+        else:
+            # Check if it was a missing ID or wrong password
+            if StudentProfile.objects.filter(roll_number=student_id).exists() or \
+               User.objects.filter(username=student_id).exists():
+                messages.error(request, 'Invalid password. Please try again.')
+            else:
+                messages.error(request, 'Student ID not found.')
+                
+    return render(request, 'RequestForms/login.html')
+
+
+# ============================================
+#    ADMIN VIEWS
+# ============================================
+
+@login_required(login_url='login')
+def admin_dashboard(request):
+    """Admin dashboard showing request statistics"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    pending_count = FormRequest.objects.filter(status='pending').count()
+    approved_count = FormRequest.objects.filter(status='approved').count()
+    processing_count = FormRequest.objects.filter(status='processing').count()
+    rejected_count = FormRequest.objects.filter(status='rejected').count()
+    completed_count = FormRequest.objects.filter(status='completed').count()
+    total_count = FormRequest.objects.count()
+    
+    # Recent requests
+    recent_requests = FormRequest.objects.filter(student__isnull=False, id__gt=0).order_by('-requested_at').select_related('student', 'form')[:10]
+    
+    context = {
+        'pending_count': pending_count,
+        'approved_count': approved_count,
+        'processing_count': processing_count,
+        'rejected_count': rejected_count,
+        'completed_count': completed_count,
+        'total_count': total_count,
+        'recent_requests': recent_requests,
+    }
+    return render(request, 'RequestForms/admin_dashboard.html', context)
+
+
+@login_required(login_url='login')
+def admin_requests(request):
+    """View all form requests for admin"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    requests = FormRequest.objects.all().select_related('student', 'form', 'student__student_profile')
+    status = request.GET.get('status')
+    search = request.GET.get('search')
+    
+    if status:
+        requests = requests.filter(status=status)
+    
+    if search:
+        requests = requests.filter(
+            student__username__icontains=search
+        ) | requests.filter(
+            student__student_profile__roll_number__icontains=search
+        ) | requests.filter(
+            form__name__icontains=search
+        )
+    
+    context = {
+        'requests': requests,
+        'status_choices': FormRequest.STATUS_CHOICES,
+        'selected_status': status,
+        'search_query': search,
+    }
+    return render(request, 'RequestForms/admin_requests.html', context)
+
+
+@login_required(login_url='login')
+def accept_request(request, pk):
+    """Accept a student's form request"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    if request.method == 'POST':
+        from django.utils import timezone
+        form_request.status = 'approved'
+        form_request.approved_at = timezone.now()
+        admin_notes = request.POST.get('admin_notes', '').strip()
+        if admin_notes:
+            if form_request.notes:
+                form_request.notes += f"\n\n[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+            else:
+                form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+        form_request.save()
+        
+        messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} has been approved.')
+        
+        # Redirect back to where they came from
+        next_url = request.POST.get('next', '')
+        if next_url == 'admin_requests':
+            return redirect('admin_requests')
+        elif next_url == 'admin_dashboard':
+            return redirect('admin_dashboard')
+        else:
+            return redirect('request_detail', pk=pk)
+    
+    return redirect('admin_requests')
+
+
+@login_required(login_url='login')
+def reject_request(request, pk):
+    """Reject a student's form request"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    if request.method == 'POST':
+        from django.utils import timezone
+        form_request.status = 'rejected'
+        admin_notes = request.POST.get('admin_notes', '').strip()
+        if admin_notes:
+            if form_request.notes:
+                form_request.notes += f"\n\n[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+            else:
+                form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+        form_request.save()
+        
+        messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} has been rejected.')
+        
+        # Redirect back to where they came from
+        next_url = request.POST.get('next', '')
+        if next_url == 'admin_requests':
+            return redirect('admin_requests')
+        elif next_url == 'admin_dashboard':
+            return redirect('admin_dashboard')
+        else:
+            return redirect('request_detail', pk=pk)
+    
+    return redirect('admin_requests')
+
+@login_required(login_url='login')
+def process_request(request, pk):
+    """Mark a request as processing"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    if request.method == 'POST':
+        from django.utils import timezone
+        form_request.status = 'processing'
+        admin_notes = request.POST.get('admin_notes', '').strip()
+        if admin_notes:
+            if form_request.notes:
+                form_request.notes += f"\n\n[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+            else:
+                form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+        form_request.save()
+        
+        messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} is now being processed.')
+        
+        next_url = request.POST.get('next', '')
+        if next_url == 'admin_requests':
+            return redirect('admin_requests')
+        else:
+            return redirect('request_detail', pk=pk)
+            
+    return redirect('admin_requests')
+
+@login_required(login_url='login')
+def complete_request(request, pk):
+    """Mark a request as completed"""
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied. Staff privileges required.')
+        return redirect('home')
+    
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    if request.method == 'POST':
+        from django.utils import timezone
+        form_request.status = 'completed'
+        form_request.completed_at = timezone.now()
+        admin_notes = request.POST.get('admin_notes', '').strip()
+        if admin_notes:
+            if form_request.notes:
+                form_request.notes += f"\n\n[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+            else:
+                form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+        form_request.save()
+        
+        # In a real system, we would send an email here.
+        # For now, we'll just add a message.
+        messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} has been marked as completed.')
+        
+        # Simulate notification
+        print(f"NOTIFICATION to {form_request.student.email}: Your requested document ({form_request.form.name}) is now ready for release.")
+        
+        next_url = request.POST.get('next', '')
+        if next_url == 'admin_requests':
+            return redirect('admin_requests')
+        else:
+            return redirect('request_detail', pk=pk)
+            
+    return redirect('admin_requests')
+
+@login_required(login_url='login')
+def download_receipt(request, pk):
+    """Generate and download a PDF receipt for a request"""
+    form_request = get_object_or_404(FormRequest, pk=pk)
+    
+    # Check if user owns this request or is staff
+    if form_request.student != request.user and not request.user.is_staff:
+        messages.error(request, 'You do not have permission to download this receipt.')
+        return redirect('my_requests')
+    
+    from .utils import generate_request_receipt
+    pdf_buffer = generate_request_receipt(form_request)
+    
+    response = HttpResponse(pdf_buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="receipt_{form_request.pk}.pdf"'
+    return response
+
+def download_forms_catalog(request):
+    """Download a PDF catalog of all available forms"""
+    forms = Form.objects.filter(is_active=True).order_by('category', 'name')
+    
+    if not forms.exists():
+        messages.error(request, 'No forms available for catalog.')
+        return redirect('form_list')
+    
+    from .utils import generate_forms_catalog
+    pdf_buffer = generate_forms_catalog(forms)
+    
+    response = HttpResponse(pdf_buffer, content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="forms_catalog.pdf"'
+    return response

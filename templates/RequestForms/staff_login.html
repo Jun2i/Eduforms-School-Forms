@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Login{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+    <div class="auth-selector">
+        <a href="{% url 'login' %}" class="auth-tab">
+            <i class="fas fa-user-graduate"></i> Student
+        </a>
+        <a href="{% url 'staff_login' %}" class="auth-tab active">
+            <i class="fas fa-user-shield"></i> Staff/Admin
+        </a>
+    </div>
+
+    <div class="auth-card">
+        <h1>Staff Login</h1>
+        <form method="post" action="{% url 'staff_login' %}">
+            {% csrf_token %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_username">Staff ID</label>
+                <input type="text" name="username" id="id_username" class="form-control" required autofocus
+                    placeholder="Enter your Staff ID">
+            </div>
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" class="form-control" required>
+            </div>
+            <div class="form-actions form-actions-center">
+                <button type="submit" class="btn btn-primary btn-compact"><i class="fas fa-unlock-alt"></i>
+                    Login</button>
+            </div>
+        </form>
+        <p class="text-center mt-3">Need a staff account? <a href="{% url 'staff_signup' %}">Register here</a></p>
+
+        <script>
+            (function () {
+                const uid = document.getElementById('id_username');
+                if (uid) uid.focus();
+            })();
+        </script>
+    </div>
+</div>
+{% endblock %}
