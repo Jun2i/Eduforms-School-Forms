@@ -52,15 +52,24 @@
                             <h3>
                                 <a href="{% url 'request_detail' form_request.pk %}">{{ form_request.form.name }}</a>
                             </h3>
+<<<<<<< HEAD
                             {% with name=form_request.student.get_full_name %}
                             <p class="text-muted">
                                 <i class="fas fa-user"></i>
                                 <strong>{{ name|default:form_request.student.username }}</strong>
+=======
+                            <p class="text-muted">
+                                <i class="fas fa-user"></i>
+                                <strong>{{ form_request.student.get_full_name|default:form_request.student.username }}</strong>
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                 {% if form_request.student.student_profile %}
                                 - ID: {{ form_request.student.student_profile.roll_number }}
                                 {% endif %}
                             </p>
+<<<<<<< HEAD
                             {% endwith %}
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             <p class="text-muted">
                                 <i class="fas fa-envelope"></i> {{ form_request.student.email }}
                             </p>
@@ -109,7 +118,11 @@
                         </a>
 
                         {% if form_request.status == 'pending' %}
+<<<<<<< HEAD
                         <div class="request-actions">
+=======
+                        <div style="display: flex; gap: 0.5rem;">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             <button type="button" class="btn btn-small btn-success"
                                 onclick="showAcceptModal({{ form_request.pk }}, '{{ form_request.student.get_full_name|default:form_request.student.username|escapejs }}')">
                                 <i class="fas fa-check"></i> Accept
@@ -120,14 +133,22 @@
                             </button>
                         </div>
                         {% elif form_request.status == 'approved' %}
+<<<<<<< HEAD
                         <div class="request-actions">
+=======
+                        <div style="display: flex; gap: 0.5rem;">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             <button type="button" class="btn btn-small btn-primary"
                                 onclick="showProcessModal({{ form_request.pk }}, '{{ form_request.student.get_full_name|default:form_request.student.username|escapejs }}')">
                                 <i class="fas fa-cog"></i> Mark as Processing
                             </button>
                         </div>
                         {% elif form_request.status == 'processing' %}
+<<<<<<< HEAD
                         <div class="request-actions">
+=======
+                        <div style="display: flex; gap: 0.5rem;">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             <form method="post" action="{% url 'complete_request' form_request.pk %}"
                                 style="display: inline;">
                                 {% csrf_token %}
@@ -260,7 +281,11 @@
 
     function showProcessModal(requestId, studentName) {
         document.getElementById('processMessage').textContent = `Mark the request from ${studentName} as being processed?`;
+<<<<<<< HEAD
         document.getElementById('processForm').action`/manage/requests/${requestId}/process/`;
+=======
+        document.getElementById('processForm').action = `/manage/requests/${requestId}/process/`;
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         document.getElementById('processModal').classList.add('open');
     }
 

@@ -502,7 +502,10 @@ textarea.form-control {
         transform: translateX(400px);
         opacity: 0;
     }
+<<<<<<< HEAD
 
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     to {
         transform: translateX(0);
         opacity: 1;
@@ -514,7 +517,10 @@ textarea.form-control {
         transform: translateX(0);
         opacity: 1;
     }
+<<<<<<< HEAD
 
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     to {
         transform: translateX(400px);
         opacity: 0;
@@ -580,17 +586,28 @@ textarea.form-control {
 @media (max-width: 1024px) {
     .profile-layout {
         grid-template-columns: 1fr;
+<<<<<<< HEAD
         gap: 20px;
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 
     .profile-sidebar {
         position: static;
+<<<<<<< HEAD
         width: 100%;
+=======
+    }
+
+    .form-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 }
 
 @media (max-width: 768px) {
     .profile-page-header {
+<<<<<<< HEAD
         padding: 30px 15px 20px;
         margin-bottom: 25px;
     }
@@ -601,6 +618,18 @@ textarea.form-control {
 
     .profile-main {
         padding: 10px 0 30px;
+=======
+        padding: 30px 0 20px;
+        margin-bottom: 30px;
+    }
+
+    .profile-page-header h1 {
+        font-size: 2rem;
+    }
+
+    .profile-main {
+        padding: 15px 0 30px;
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 
     .profile-card {
@@ -612,6 +641,7 @@ textarea.form-control {
         height: 100px;
     }
 
+<<<<<<< HEAD
     .profile-card-info {
         padding: 20px;
     }
@@ -619,33 +649,51 @@ textarea.form-control {
     .section-header {
         padding: 15px 20px;
         gap: 8px;
+=======
+    .section-header {
+        gap: 10px;
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         flex-direction: column;
         align-items: flex-start;
     }
 
     .section-badge {
+<<<<<<< HEAD
         font-size: 0.7rem;
     }
 
     .section-content {
         padding: 20px;
+=======
+        align-self: flex-start;
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 
     .form-grid-2,
     .form-grid-3 {
         grid-template-columns: 1fr;
+<<<<<<< HEAD
         gap: 15px;
     }
 
     .profile-form-actions {
         flex-direction: column;
         gap: 10px;
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 
     .btn-lg {
         width: 100%;
         justify-content: center;
+<<<<<<< HEAD
         padding: 10px 20px;
+=======
+    }
+
+    .profile-form-actions {
+        flex-direction: column;
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     }
 }
 
@@ -770,4 +818,8 @@ textarea.form-control {
 .image-preview-remove:hover {
     background: #dc2626;
     transform: scale(1.1);
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed

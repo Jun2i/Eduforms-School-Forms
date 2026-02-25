@@ -12,7 +12,11 @@
 
 <div class="container">
     <!-- Statistics Cards -->
+<<<<<<< HEAD
     <div class="stats-grid">
+=======
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         <div class="stat-card">
             <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
                 <i class="fas fa-clock"></i>
@@ -88,8 +92,13 @@
                             <a href="{% url 'request_detail' form_request.pk %}">{{ form_request.form.name }}</a>
                         </h3>
                         <p class="text-muted">
+<<<<<<< HEAD
                             <i class="fas fa-user"></i>
                             {{ form_request.student.get_full_name|default:form_request.student.username }}
+=======
+                            <i class="fas fa-user"></i> {{
+                            form_request.student.get_full_name|default:form_request.student.username }}
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             {% if form_request.student.student_profile %}
                             ({{ form_request.student.student_profile.roll_number }})
                             {% endif %}
@@ -119,7 +128,11 @@
                     </a>
 
                     {% if form_request.status == 'pending' %}
+<<<<<<< HEAD
                     <div class="request-actions">
+=======
+                    <div style="display: flex; gap: 0.5rem;">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                         <form method="post" action="{% url 'accept_request' form_request.pk %}"
                             style="display: inline;">
                             {% csrf_token %}

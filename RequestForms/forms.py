@@ -211,9 +211,12 @@ class SignUpForm(UserCreationForm):
         roll = self.cleaned_data.get('student_id')
         if StudentProfile.objects.filter(roll_number=roll).exists():
             raise django_forms.ValidationError('A user with this Student ID already exists.')
+<<<<<<< HEAD
         # Also check if a User with this username (student ID) already exists
         if User.objects.filter(username=roll).exists():
             raise django_forms.ValidationError('A user with this Student ID already exists.')
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         return roll
 
     def clean(self):
@@ -225,7 +228,10 @@ class SignUpForm(UserCreationForm):
         return cleaned
 
     def save(self, commit=True):
+<<<<<<< HEAD
         from django.db import transaction
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         user = super().save(commit=False)
         roll = self.cleaned_data['student_id']
         name = self.cleaned_data['full_name']
@@ -240,9 +246,14 @@ class SignUpForm(UserCreationForm):
         user.username = roll
         
         if commit:
+<<<<<<< HEAD
             with transaction.atomic():
                 user.save()
                 StudentProfile.objects.update_or_create(user=user, defaults={'roll_number': roll, 'class_section': ''})
+=======
+            user.save()
+            StudentProfile.objects.create(user=user, roll_number=roll, class_section='')
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         return user
 
 class StaffSignUpForm(UserCreationForm):

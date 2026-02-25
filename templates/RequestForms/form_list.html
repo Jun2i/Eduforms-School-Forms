@@ -6,9 +6,15 @@
 <div class="page-header">
     <div class="container">
         {% if system_settings.school_logo %}
+<<<<<<< HEAD
         <div class="page-header-content">
             <img src="{{ system_settings.school_logo.url }}" alt="{{ system_settings.school_name }}"
                 class="school-logo">
+=======
+        <div class="page-header-content" style="display: flex; align-items: center; gap: 1.5rem;">
+            <img src="{{ system_settings.school_logo.url }}" alt="{{ system_settings.school_name }}" class="school-logo"
+                style="height: 80px; width: auto; background: white; padding: 5px; border-radius: 8px;">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
             <div>
                 <h1>Available Forms</h1>
                 <p>Browse and request school forms</p>

@@ -11,10 +11,13 @@ from .models import (Form, FormRequest, StudentProfile, SystemSettings, Role,
                      UserRoleAssignment, NotificationSettings)
 from .forms import (FormRequestForm, SignUpForm, StudentProfileUpdateForm, StaffSignUpForm,
                     SystemSettingsForm, RoleForm, NotificationSettingsForm)
+<<<<<<< HEAD
 import pyotp
 import qrcode
 import base64
 from io import BytesIO
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 
 def staff_signup(request):
     """Registration for administrative staff"""
@@ -165,6 +168,7 @@ def profile_view(request):
                     'error': f'Failed to save profile picture: {str(e)}'
                 }, status=500)
         
+<<<<<<< HEAD
         # Handle general profile update via AJAX
         student_profile_form = StudentProfileUpdateForm(request.POST, request.FILES, instance=student_profile)
         if student_profile_form.is_valid():
@@ -200,6 +204,13 @@ def profile_view(request):
                 'success': False,
                 'error': student_profile_form.errors.as_text()
             }, status=400)
+=======
+        # If no file/action specified in AJAX request, return error
+        return JsonResponse({
+            'success': False,
+            'error': 'No action specified'
+        }, status=400)
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     
     # Handle regular form submission (non-AJAX)
     if request.method == 'POST':
@@ -237,7 +248,11 @@ def profile_view(request):
         'form': form,
         'user': request.user,
     }
+<<<<<<< HEAD
     return render(request, 'RequestForms/profile_new.html', context)
+=======
+    return render(request, 'RequestForms/profile.html', context)
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 
 
 @login_required(login_url='login')
@@ -570,6 +585,7 @@ def student_login(request):
             if not user.is_active:
                 messages.error(request, 'This account is disabled.')
             else:
+<<<<<<< HEAD
                 # Check for 2FA
                 try:
                     profile = user.student_profile
@@ -581,6 +597,8 @@ def student_login(request):
                     request.session['pre_2fa_user_id'] = user.id
                     return redirect('verify_2fa_login')
                 
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                 auth_login(request, user)
                 messages.success(request, f'Welcome back, {user.first_name or user.username}!')
                 return redirect('home')
@@ -629,6 +647,7 @@ def admin_dashboard(request):
 
 
 @login_required(login_url='login')
+<<<<<<< HEAD
 def admin_profile_view(request):
     """Admin/Staff profile management page"""
     if not request.user.is_staff:
@@ -700,6 +719,8 @@ def admin_profile_view(request):
 
 
 @login_required(login_url='login')
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 def admin_requests(request):
     """View all form requests for admin"""
     if not request.user.is_staff:
@@ -895,6 +916,7 @@ def download_forms_catalog(request):
     
     response = HttpResponse(pdf_buffer, content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="forms_catalog.pdf"'
+<<<<<<< HEAD
     return response
 
 @login_required(login_url='login')
@@ -994,3 +1016,6 @@ def verify_2fa_login(request):
             messages.error(request, "Invalid authentication code.")
             
     return render(request, 'RequestForms/verify_2fa.html')
+=======
+    return response
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed

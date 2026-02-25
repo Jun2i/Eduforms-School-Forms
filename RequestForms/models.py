@@ -147,10 +147,13 @@ class StudentProfile(models.Model):
     date_registered = models.DateTimeField(auto_now_add=True, null=True)
     last_updated = models.DateTimeField(auto_now=True)
     
+<<<<<<< HEAD
     # 2FA Information
     is_2fa_enabled = models.BooleanField(default=False)
     two_factor_secret = models.CharField(max_length=32, blank=True, null=True)
     
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.roll_number}"
 

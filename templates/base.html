@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 {% load static %}
 {% load profile_tags %}
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 <!DOCTYPE html>
 <html lang="en">
 
@@ -24,7 +27,11 @@
                     <i class="fas fa-graduation-cap"></i> EduForms
                 </a>
             </div>
+<<<<<<< HEAD
             <div class="navbar-menu" id="navbarMenu">
+=======
+            <div class="navbar-menu">
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                 <a href="{% url 'home' %}" class="nav-link">
                     <i class="fas fa-graduation-cap"></i> Home
                 </a>
@@ -48,6 +55,7 @@
                     <button class="nav-link profile-btn" title="Profile Menu">
                         <div class="nav-profile-wrapper">
                             {% if user.student_profile.profile_picture %}
+<<<<<<< HEAD
                             <img src="{{ user.student_profile.profile_picture.url }}"
                                 alt="{{ user.get_full_name|default:user.username }}" class="nav-profile-pic">
                             {% else %}
@@ -58,6 +66,17 @@
                             <div class="nav-profile-info">
                                 <div class="nav-profile-name">{% get_display_name user %}</div>
                                 <div class="nav-profile-id">ID: {% get_display_id user %}</div>
+=======
+                                <img src="{{ user.student_profile.profile_picture.url }}" alt="{{ user.first_name }} {{ user.last_name }}" class="nav-profile-pic">
+                            {% else %}
+                                <div class="nav-profile-pic-placeholder">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                            {% endif %}
+                            <div class="nav-profile-info">
+                                <div class="nav-profile-name">{{ user.first_name|default:"Student" }} {{ user.last_name|default:"" }}</div>
+                                <div class="nav-profile-id">ID: {{ user.student_profile.roll_number|default:user.username }}</div>
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             </div>
                         </div>
                         <i class="fas fa-chevron-down"></i>
@@ -66,6 +85,7 @@
                         <!-- Profile Card Section -->
                         <div class="profile-card-header">
                             {% if user.student_profile.profile_picture %}
+<<<<<<< HEAD
                             <img src="{{ user.student_profile.profile_picture.url }}"
                                 alt="{{ user.get_full_name|default:user.username }}" class="profile-card-pic">
                             {% else %}
@@ -82,11 +102,28 @@
                                     class="profile-card-status status-badge-{{ user.student_profile.enrollment_status|lower }}">
                                     {{ user.student_profile.enrollment_status }}
                                 </span>
+=======
+                                <img src="{{ user.student_profile.profile_picture.url }}" alt="{{ user.first_name }} {{ user.last_name }}" class="profile-card-pic">
+                            {% else %}
+                                <div class="profile-card-pic-placeholder">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                            {% endif %}
+                            <div class="profile-card-details">
+                                <h4 class="profile-card-name">{{ user.first_name|default:"First" }} {{ user.last_name|default:"Last" }}</h4>
+                                <p class="profile-card-email">{{ user.email }}</p>
+                                <p class="profile-card-id">ID: {{ user.student_profile.roll_number|default:user.username }}</p>
+                                {% if user.student_profile.enrollment_status %}
+                                    <span class="profile-card-status status-badge-{{ user.student_profile.enrollment_status|lower }}">
+                                        {{ user.student_profile.enrollment_status }}
+                                    </span>
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                 {% endif %}
                             </div>
                         </div>
                         <hr class="profile-card-divider">
                         <!-- Menu Items -->
+<<<<<<< HEAD
                         {% if user.is_staff %}
                         <a href="{% url 'admin_profile' %}" class="dropdown-item">
                             <i class="fas fa-user-shield"></i> Admin Profile
@@ -96,6 +133,11 @@
                             <i class="fas fa-user-circle"></i> View Full Profile
                         </a>
                         {% endif %}
+=======
+                        <a href="{% url 'profile' %}" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i> View Full Profile
+                        </a>
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                         <a href="{% url 'settings' %}" class="dropdown-item">
                             <i class="fas fa-cog"></i> Settings
                         </a>
@@ -277,6 +319,7 @@
                 }
             });
 
+<<<<<<< HEAD
             // Mobile Menu Toggle
             const menuToggle = document.querySelector('.menu-toggle');
             const navbarMenu = document.getElementById('navbarMenu');
@@ -318,6 +361,8 @@
                 });
             }
 
+=======
+>>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         })();
     </script>
 
