@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140">
+  <rect width="200" height="140" rx="8" fill="#f3f4f6" />
+  <rect x="12" y="12" width="176" height="20" rx="4" fill="#2563eb" />
+  <rect x="12" y="44" width="120" height="12" rx="3" fill="#dbeafe" />
+  <rect x="12" y="62" width="160" height="10" rx="3" fill="#eef2ff" />
+  <rect x="12" y="80" width="80" height="10" rx="3" fill="#eef2ff" />
+  <g fill="#9ca3af">
+    <circle cx="164" cy="110" r="18" />
+    <text x="156" y="116" font-size="12" fill="#ffffff">PDF</text>
+  </g>
+</svg>

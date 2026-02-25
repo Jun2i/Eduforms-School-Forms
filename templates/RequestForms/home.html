@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - School Form Request System{% endblock %}
+
+{% block content %}
+{% load static %}
+<div class="hero-section"
+    style='background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url("{% static "img/school-bg.jpg" %}");'>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-copy">
+                <h1>Welcome to SchoolForms</h1>
+                <p>Request official school documents online, easily and quickly</p>
+                <a href="{% url 'form_list' %}" class="btn btn-primary btn-large requires-auth">
+                    <i class="fas fa-file-alt"></i> Browse Forms
+                </a>
+            </div>
+            <!-- hero visual removed — background image will be used instead -->
+        </div>
+    </div>
+</div>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_forms }}</h3>
+                    <p>Available Forms</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_requests }}</h3>
+                    <p>Total Requests</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>24 hrs</h3>
+                    <p>Average Processing</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>100%</h3>
+                    <p>User Satisfaction</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured-forms-section">
+    <div class="container">
+        <h2>Featured Forms</h2>
+        <div class="forms-grid">
+            {% for form in featured_forms %}
+            <div class="form-card">
+                {% if "certificate" in form.name|lower or "test" in form.name|lower %}
+                <img src="/static/img/certificate-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% elif "medical" in form.name|lower %}
+                <img src="/static/img/medical-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% elif "moral" in form.name|lower or "good" in form.name|lower %}
+                <img src="/static/img/morality-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% elif "graduation" in form.name|lower %}
+                <img src="/static/img/graduation-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% elif form.category == "academic" %}
+                <img src="/static/img/academic-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% else %}
+                <img src="/static/img/form-thumb.svg" alt="{{ form.name }}" class="thumb">
+                {% endif %}
+                <div class="form-body">
+                    <h3>{{ form.name }}</h3>
+                    <p>{{ form.description|truncatewords:15 }}</p>
+                    <div class="form-meta">
+                        <small>Updated: {{ form.updated_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <a href="{% url 'form_detail' form.pk %}" class="btn btn-outline">View Details</a>
+                    <a href="{% url 'form_detail' form.pk %}" class="btn btn-small requires-auth">Request</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-cta">
+            <a href="{% url 'form_list' %}" class="btn btn-primary requires-auth">View All Forms</a>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="container">
+        <h2>How It Works</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h4>Browse Forms</h4>
+                <p>Explore all available school forms in our database</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h4>Submit Request</h4>
+                <p>Fill out the form and submit your request online</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h4>Track Status</h4>
+                <p>Monitor your request status in real-time</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h4>Download</h4>
+                <p>Get your approved form ready for download</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if user.is_authenticated and calendar_events %}
+<section class="calendar-section" style="padding: 4rem 0; background: #f8f9fa;">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Your Request Timeline</h2>
+        <div class="calendar-wrapper"
+            style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <div id="requestCalendar"></div>
+        </div>
+    </div>
+</section>
+
+<!-- FullCalendar Dependencies -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('requestCalendar');
+        var events = JSON.parse('{{ calendar_events|escapejs }}');
+
+        if (calendarEl) {
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,listMonth'
+                },
+                themeSystem: 'standard',
+                height: 'auto',
+                events: events,
+                eventClick: function (info) {
+                    if (info.event.url) {
+                        window.location.href = info.event.url;
+                        info.jsEvent.preventDefault();
+                    }
+                }
+            });
+            calendar.render();
+        }
+    });
+</script>
+{% endif %}
+
+<script>
+    // Close alerts automatically
+    document.querySelectorAll('.alert-close').forEach(btn => {
+        btn.addEventListener('click', function () {
+            this.parentElement.style.display = 'none';
+        });
+    });
+</script>
+{% endblock %}

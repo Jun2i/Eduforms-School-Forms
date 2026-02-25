@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Student Profile{% endblock %}
+
+{% block content %}
+<div class="profile-page-container">
+    <!-- Page Header -->
+    <div class="profile-page-header">
+        <div class="container">
+            <div class="header-content">
+                <h1>Student Profile</h1>
+                <p class="subtitle">View and manage your academic information</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container profile-main">
+        <div class="profile-layout">
+            <!-- Left Sidebar: Profile Card -->
+            <div class="profile-sidebar">
+                <div class="profile-card">
+                    <!-- Profile Picture Section -->
+                    <div class="profile-picture-container">
+                        <div class="profile-picture-wrapper" id="profilePictureWrapper">
+                            {% if student_profile.profile_picture %}
+                                <img src="{{ student_profile.profile_picture.url }}" alt="{{ user.first_name }} {{ user.last_name }}" class="profile-picture-img" id="profilePictureImg">
+                            {% else %}
+                                <div class="profile-picture-placeholder">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="profile-picture-overlay" id="profilePictureOverlay">
+                            <label for="profilePictureInput" class="upload-icon" title="Upload or change profile picture">
+                                <i class="fas fa-camera"></i>
+                                <span>Upload Photo</span>
+                            </label>
+                            <input type="file" id="profilePictureInput" name="profile_picture" accept="image/jpeg,image/png" style="display: none;">
+                            {% if student_profile.profile_picture %}
+                                <button type="button" class="delete-icon" id="deleteProfilePictureBtn" title="Remove profile picture">
+                                    <i class="fas fa-trash"></i>
+                                    <span>Remove</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Profile Info Card -->
+                    <div class="profile-card-info">
+                        <h2 class="profile-name">{{ user.first_name|default:"First" }} {{ user.last_name|default:"Last" }}</h2>
+                        <p class="profile-email">{{ user.email }}</p>
+                        <p class="profile-roll-number">ID: <strong>{{ student_profile.roll_number|default:"N/A" }}</strong></p>
+                        
+                        <div class="profile-status">
+                            {% if student_profile.enrollment_status %}
+                                <span class="status-badge status-{{ student_profile.enrollment_status|lower }}">
+                                    {{ student_profile.enrollment_status }}
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-inactive">Not Set</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <button type="button" id="editProfileBtn" class="btn btn-primary btn-full">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                        <a href="{% url 'settings' %}" class="btn btn-secondary btn-full">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="{% url 'my_requests' %}" class="btn btn-outline btn-full">
+                            <i class="fas fa-list"></i> My Requests
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="profile-content">
+                <!-- Form Section -->
+                <form method="post" enctype="multipart/form-data" id="studentProfileForm" class="profile-form">
+                    {% csrf_token %}
+
+                    <!-- Personal Information Section -->
+                    <div class="profile-section card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                            <span class="section-badge">Required fields*</span>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="form-grid form-grid-3">
+                                <div class="form-group">
+                                    <label for="id_first_name">First Name *</label>
+                                    <input type="text" id="id_first_name" name="first_name" class="form-control" 
+                                           value="{{ user.first_name }}" placeholder="Enter first name" disabled required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_middle_name">Middle Name</label>
+                                    <input type="text" id="id_middle_name" name="middle_name" class="form-control"
+                                           value="{{ student_profile.middle_name|default:"" }}" placeholder="Middle name (optional)" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_last_name">Last Name *</label>
+                                    <input type="text" id="id_last_name" name="last_name" class="form-control"
+                                           value="{{ user.last_name }}" placeholder="Enter last name" disabled required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_roll_number">Student ID Number *</label>
+                                    <input type="text" id="id_roll_number" name="roll_number" class="form-control"
+                                           value="{{ student_profile.roll_number|default:"" }}" placeholder="Student ID" disabled readonly>
+                                    <small class="form-hint">This cannot be changed</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_date_of_birth">Date of Birth *</label>
+                                    <input type="date" id="id_date_of_birth" name="date_of_birth" class="form-control"
+                                           value="{{ student_profile.date_of_birth|date:'Y-m-d'|default:"" }}" disabled required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-3">
+                                <div class="form-group">
+                                    <label for="id_age">Age</label>
+                                    <input type="number" id="id_age" name="age" class="form-control"
+                                           value="" placeholder="Auto-calculated" disabled readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_gender">Gender *</label>
+                                    <select id="id_gender" name="gender" class="form-control" disabled required>
+                                        <option value="">-- Select --</option>
+                                        <option value="Male" {% if student_profile.gender == "Male" %}selected{% endif %}>Male</option>
+                                        <option value="Female" {% if student_profile.gender == "Female" %}selected{% endif %}>Female</option>
+                                        <option value="Prefer not to say" {% if student_profile.gender == "Prefer not to say" %}selected{% endif %}>Prefer not to say</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_civil_status">Civil Status</label>
+                                    <select id="id_civil_status" name="civil_status" class="form-control" disabled>
+                                        <option value="">-- Select --</option>
+                                        <option value="Single" {% if student_profile.civil_status == "Single" %}selected{% endif %}>Single</option>
+                                        <option value="Married" {% if student_profile.civil_status == "Married" %}selected{% endif %}>Married</option>
+                                        <option value="Widowed" {% if student_profile.civil_status == "Widowed" %}selected{% endif %}>Widowed</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_nationality">Nationality</label>
+                                    <input type="text" id="id_nationality" name="nationality" class="form-control"
+                                           value="{{ student_profile.nationality|default:"" }}" placeholder="Your nationality" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information Section -->
+                    <div class="profile-section card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-graduation-cap"></i> Academic Information</h3>
+                            <span class="section-badge">Required fields*</span>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_program">Program / Course *</label>
+                                    <input type="text" id="id_program" name="program" class="form-control"
+                                           value="{{ student_profile.program|default:"" }}" placeholder="e.g., Bachelor of Science" disabled required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_major">Major / Specialization</label>
+                                    <input type="text" id="id_major" name="major" class="form-control"
+                                           value="{{ student_profile.major|default:"" }}" placeholder="Your major (optional)" disabled>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_year_level">Year Level *</label>
+                                    <select id="id_year_level" name="year_level" class="form-control" disabled required>
+                                        <option value="">-- Select --</option>
+                                        <option value="1st Year" {% if student_profile.year_level == "1st Year" %}selected{% endif %}>1st Year</option>
+                                        <option value="2nd Year" {% if student_profile.year_level == "2nd Year" %}selected{% endif %}>2nd Year</option>
+                                        <option value="3rd Year" {% if student_profile.year_level == "3rd Year" %}selected{% endif %}>3rd Year</option>
+                                        <option value="4th Year" {% if student_profile.year_level == "4th Year" %}selected{% endif %}>4th Year</option>
+                                        <option value="5th Year" {% if student_profile.year_level == "5th Year" %}selected{% endif %}>5th Year</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_section">Section</label>
+                                    <input type="text" id="id_section" name="section" class="form-control"
+                                           value="{{ student_profile.section|default:"" }}" placeholder="e.g., A, B, C" disabled>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_academic_year">Academic Year</label>
+                                    <input type="text" id="id_academic_year" name="academic_year" class="form-control"
+                                           value="{{ student_profile.academic_year|default:"" }}" placeholder="e.g., 2023-2024" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_semester">Semester</label>
+                                    <input type="text" id="id_semester" name="semester" class="form-control"
+                                           value="{{ student_profile.semester|default:"" }}" placeholder="e.g., 1st Semester" disabled>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-1">
+                                <div class="form-group">
+                                    <label for="id_enrollment_status">Enrollment Status</label>
+                                    <select id="id_enrollment_status" name="enrollment_status" class="form-control" disabled>
+                                        <option value="">-- Select --</option>
+                                        <option value="Regular" {% if student_profile.enrollment_status == "Regular" %}selected{% endif %}>Regular</option>
+                                        <option value="Irregular" {% if student_profile.enrollment_status == "Irregular" %}selected{% endif %}>Irregular</option>
+                                        <option value="Alumni" {% if student_profile.enrollment_status == "Alumni" %}selected{% endif %}>Alumni</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="profile-section card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="form-grid form-grid-1">
+                                <div class="form-group">
+                                    <label for="id_email">Email Address *</label>
+                                    <input type="email" id="id_email" name="email" class="form-control"
+                                           value="{{ user.email }}" placeholder="your.email@example.com" disabled required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-2">
+                                <div class="form-group">
+                                    <label for="id_phone">Mobile Number</label>
+                                    <input type="tel" id="id_phone" name="phone" class="form-control"
+                                           value="{{ student_profile.phone|default:"" }}" placeholder="+1-800-123-4567" disabled>
+                                </div>
+                            </div>
+
+                            <div class="form-grid form-grid-1">
+                                <div class="form-group">
+                                    <label for="id_address">Home Address</label>
+                                    <textarea id="id_address" name="address" class="form-control" rows="3"
+                                              placeholder="Your complete home address" disabled>{{ student_profile.address|default:"" }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guardian Information Section -->
+                    <div class="profile-section card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-family"></i> Guardian / Parent Information</h3>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="form-grid form-grid-3">
+                                <div class="form-group">
+                                    <label for="id_guardian_name">Name</label>
+                                    <input type="text" id="id_guardian_name" name="guardian_name" class="form-control"
+                                           value="{{ student_profile.guardian_name|default:"" }}" placeholder="Guardian's name" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_guardian_relationship">Relationship</label>
+                                    <input type="text" id="id_guardian_relationship" name="guardian_relationship" class="form-control"
+                                           value="{{ student_profile.guardian_relationship|default:"" }}" placeholder="Father, Mother, etc." disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_guardian_contact">Contact Number</label>
+                                    <input type="tel" id="id_guardian_contact" name="guardian_contact" class="form-control"
+                                           value="{{ student_profile.guardian_contact|default:"" }}" placeholder="Guardian's phone number" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="profile-form-actions">
+                        <button type="button" id="editBtn" class="btn btn-primary btn-lg">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                        <button type="submit" id="saveBtn" class="btn btn-success btn-lg" disabled style="display: none;">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary btn-lg" disabled style="display: none;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="profileToastContainer" class="profile-toast-container"></div>
+
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<script src="{% static 'js/profile.js' %}"></script>
+
+{% endblock %}

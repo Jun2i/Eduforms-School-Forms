@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Setup 2FA - EduForms{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 40px auto; padding: 0 15px;">
+    <div class="academic-card" style="padding: 40px; text-align: center; animation: var(--anim-slide-up);">
+        <div style="margin-bottom: 30px;">
+            <div
+                style="width: 80px; height: 80px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--primary-color); font-size: 2.5rem;">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <h1 style="font-size: 2rem; margin-bottom: 15px;">Enable 2FA</h1>
+            <p style="color: var(--text-secondary); line-height: 1.6;">Two-Factor Authentication adds an extra layer of
+                security to your account by requiring a code from your authentication app.</p>
+        </div>
+
+        <div
+            style="background: var(--bg-secondary); border-radius: var(--border-radius-lg); padding: 30px; margin-bottom: 30px; border: 1px dashed var(--border-color);">
+            <h3 style="margin-bottom: 20px; font-size: 1.1rem; color: var(--text-header);">1. Scan this QR Code</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 25px;">Open your authenticator app
+                (like Google Authenticator or Authy) and scan the code below.</p>
+
+            <div
+                style="background: white; padding: 15px; border-radius: 8px; display: inline-block; box-shadow: var(--shadow-sm); margin-bottom: 20px;">
+                <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code"
+                    style="display: block; width: 220px; height: 220px;">
+            </div>
+
+            <div
+                style="text-align: left; background: #fffbe6; border: 1px solid #ffe58f; padding: 15px; border-radius: 8px;">
+                <p style="margin: 0; font-size: 0.85rem; color: #856404;">
+                    <i class="fas fa-info-circle"></i> <strong>Can't scan the QR code?</strong><br>
+                    Enter this manual setup key: <code
+                        style="background: #fff; padding: 2px 5px; border-radius: 3px; font-weight: 700;">{{ secret }}</code>
+                </p>
+            </div>
+        </div>
+
+        <div style="text-align: left;">
+            <h3 style="margin-bottom: 20px; font-size: 1.1rem; color: var(--text-header);">2. Enter Verification Code
+            </h3>
+            <form action="{% url 'verify_2fa_setup' %}" method="post" class="academic-form">
+                {% csrf_token %}
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label class="form-label">Authentication Code</label>
+                    <input type="text" name="otp_token" class="form-input" placeholder="000000" maxlength="6"
+                        pattern="\d{6}" required autofocus
+                        style="letter-spacing: 0.5em; text-align: center; font-size: 1.5rem; font-weight: 700;">
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 2; height: 50px; font-size: 1rem;">
+                        <i class="fas fa-check-circle"></i> Verify and Enable
+                    </button>
+                    <a href="{% url 'settings' %}" class="btn btn-outline"
+                        style="flex: 1; height: 50px; font-size: 1rem;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% load static %}
+{% load profile_tags %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School Form Request System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}" class="logo">
+                    <i class="fas fa-graduation-cap"></i> EduForms
+                </a>
+            </div>
+            <div class="navbar-menu" id="navbarMenu">
+                <a href="{% url 'home' %}" class="nav-link">
+                    <i class="fas fa-graduation-cap"></i> Home
+                </a>
+                <a href="{% url 'form_list' %}" class="nav-link">
+                    <i class="fas fa-file-alt"></i> Available Forms
+                </a>
+                {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                <a href="{% url 'admin_dashboard' %}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_requests' %}" class="nav-link">
+                    <i class="fas fa-clipboard-list"></i> Manage Requests
+                </a>
+                {% else %}
+                <a href="{% url 'my_requests' %}" class="nav-link">
+                    <i class="fas fa-user-clock"></i> My Requests
+                </a>
+                {% endif %}
+                <div class="nav-dropdown">
+                    <button class="nav-link profile-btn" title="Profile Menu">
+                        <div class="nav-profile-wrapper">
+                            {% if user.student_profile.profile_picture %}
+                            <img src="{{ user.student_profile.profile_picture.url }}"
+                                alt="{{ user.get_full_name|default:user.username }}" class="nav-profile-pic">
+                            {% else %}
+                            <div class="nav-profile-pic-placeholder">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            {% endif %}
+                            <div class="nav-profile-info">
+                                <div class="nav-profile-name">{% get_display_name user %}</div>
+                                <div class="nav-profile-id">ID: {% get_display_id user %}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <!-- Profile Card Section -->
+                        <div class="profile-card-header">
+                            {% if user.student_profile.profile_picture %}
+                            <img src="{{ user.student_profile.profile_picture.url }}"
+                                alt="{{ user.get_full_name|default:user.username }}" class="profile-card-pic">
+                            {% else %}
+                            <div class="profile-card-pic-placeholder">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            {% endif %}
+                            <div class="profile-card-details">
+                                <h4 class="profile-card-name">{% get_display_name user %}</h4>
+                                <p class="profile-card-email">{{ user.email }}</p>
+                                <p class="profile-card-id">ID: {% get_display_id user %}</p>
+                                {% if user.student_profile.enrollment_status %}
+                                <span
+                                    class="profile-card-status status-badge-{{ user.student_profile.enrollment_status|lower }}">
+                                    {{ user.student_profile.enrollment_status }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <hr class="profile-card-divider">
+                        <!-- Menu Items -->
+                        {% if user.is_staff %}
+                        <a href="{% url 'admin_profile' %}" class="dropdown-item">
+                            <i class="fas fa-user-shield"></i> Admin Profile
+                        </a>
+                        {% else %}
+                        <a href="{% url 'profile' %}" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i> View Full Profile
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'settings' %}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <hr>
+                        <a href="{% url 'logout' %}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="nav-link">
+                    <i class="fas fa-right-to-bracket"></i> Login
+                </a>
+                <a href="{% url 'signup' %}" class="nav-link">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="alerts">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <div class="alert-icon">
+                {% if message.tags == 'success' %}
+                <i class="fas fa-check-circle"></i>
+                {% elif message.tags == 'info' %}
+                <i class="fas fa-info-circle"></i>
+                {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle"></i>
+                {% elif message.tags == 'error' or message.tags == 'danger' %}
+                <i class="fas fa-exclamation-circle"></i>
+                {% endif %}
+            </div>
+            <div class="alert-message">{{ message }}</div>
+            <button class="alert-close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>About Us</h4>
+                    <p>SchoolForms is a modern platform for students to request official school documents online.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'form_list' %}">Forms</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <p>Email: info@schoolforms.com</p>
+                    <p>Phone: +1-800-FORMS-99</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 SchoolForms. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal (opens when clicking links marked requires-auth while not logged in) -->
+    <div id="loginModal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <button class="modal-close" aria-label="Close">&times;</button>
+                <div class="modal-body">
+                    <h2>Login</h2>
+                    <form method="post" action="{% url 'login' %}" id="modal-login-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="modal_student_id">Student ID</label>
+                            <input type="text" name="student_id" id="modal_student_id" class="form-control"
+                                placeholder="Student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modal_password">Password</label>
+                            <input type="password" name="password" id="modal_password" class="form-control"
+                                placeholder="Password" required>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary">Login</button>
+                            <a href="{% url 'signup' %}" class="btn btn-outline">Sign up</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auth flag injected from server
+        window.IS_AUTHENTICATED = document.body.dataset.authenticated === 'true';
+
+        (function () {
+            const modal = document.getElementById('loginModal');
+            const modalContent = modal && modal.querySelector('.modal-content');
+            const nextInput = modal && modal.querySelector('#modal-next');
+            function openModal(href) {
+                if (!modal) return;
+                // remove any lingering closing state
+                modal.classList.remove('closing');
+                modal.setAttribute('aria-hidden', 'false');
+                modal.classList.add('open');
+                // do not lock page scroll for bubble-style modal
+                if (nextInput) nextInput.value = href || '';
+                const sid = document.getElementById('modal_student_id'); if (sid) sid.focus();
+            }
+            function closeModal() {
+                if (!modal || !modal.classList.contains('open')) return;
+                // add closing state to play out animations
+                modal.classList.add('closing');
+                if (modalContent) {
+                    const onAnimEnd = function (e) {
+                        if (e.target !== modalContent) return;
+                        modal.classList.remove('open', 'closing');
+                        modal.setAttribute('aria-hidden', 'true');
+                        if (nextInput) nextInput.value = '';
+                        modalContent.removeEventListener('animationend', onAnimEnd);
+                    };
+                    modalContent.addEventListener('animationend', onAnimEnd);
+                } else {
+                    modal.classList.remove('open', 'closing');
+                    modal.setAttribute('aria-hidden', 'true');
+                    if (nextInput) nextInput.value = '';
+                }
+            }
+
+            // Open login modal when clicking elements needing auth
+            document.addEventListener('click', function (e) {
+                const target = e.target.closest && e.target.closest('a.requires-auth');
+                if (!target) return;
+                const href = target.getAttribute('href');
+                if (window.IS_AUTHENTICATED === true || window.IS_AUTHENTICATED === 'true') {
+                    // allow default navigation
+                    return;
+                }
+                e.preventDefault();
+                openModal(href);
+            });
+
+            // Close when clicking overlay (outside bubble)
+            modal && modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // Close button inside the content needs its own listener because of stopPropagation below
+            const closeBtn = modalContent && modalContent.querySelector('.modal-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    closeModal();
+                });
+            }
+
+            // Prevent clicks inside modal content from closing
+            modalContent && modalContent.addEventListener('click', function (e) { e.stopPropagation(); });
+
+            // allow Esc to close
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (modal && modal.classList.contains('open')) {
+                        closeModal();
+                    }
+                }
+            });
+
+            // Mobile Menu Toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navbarMenu = document.getElementById('navbarMenu');
+            const menuOverlay = document.getElementById('menuOverlay');
+
+            if (menuToggle && navbarMenu) {
+                function toggleMenu() {
+                    navbarMenu.classList.toggle('active');
+                    if (menuOverlay) menuOverlay.classList.toggle('active');
+                    const icon = menuToggle.querySelector('i');
+                    if (icon) {
+                        icon.classList.toggle('fa-bars');
+                        icon.classList.toggle('fa-times');
+                    }
+                    // Prevent scrolling when menu is open
+                    document.body.style.overflow = navbarMenu.classList.contains('active') ? 'hidden' : '';
+                }
+
+                menuToggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+
+                if (menuOverlay) {
+                    menuOverlay.addEventListener('click', function () {
+                        if (navbarMenu.classList.contains('active')) {
+                            toggleMenu();
+                        }
+                    });
+                }
+
+                // Close menu when clicking links
+                navbarMenu.querySelectorAll('.nav-link, .dropdown-item').forEach(link => {
+                    link.addEventListener('click', () => {
+                        if (navbarMenu.classList.contains('active')) {
+                            toggleMenu();
+                        }
+                    });
+                });
+            }
+
+        })();
+    </script>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

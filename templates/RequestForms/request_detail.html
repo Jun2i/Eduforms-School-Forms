@@ -1,0 +1,292 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Request Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <a href="{% url 'my_requests' %}" class="breadcrumb-link">
+            <i class="fas fa-arrow-left"></i> Back to My Requests
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="request-detail-wrapper">
+        <div class="request-detail-main">
+            <div class="request-detail-card">
+                <div class="request-detail-header">
+                    <div>
+                        <h1>{{ form_request.form.name }}</h1>
+                        <p class="text-muted">Request ID: #{{ form_request.pk }}</p>
+                    </div>
+                    <span class="status-badge status-{{ form_request.status }} large">
+                        {{ form_request.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="detail-tabs">
+                    <div class="tab-pane active">
+                        <h2>Request Information</h2>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Form Name</label>
+                                <p><a href="{% url 'form_detail' form_request.form.pk %}"
+                                        style="color: var(--primary-color);">{{ form_request.form.name }}</a></p>
+                            </div>
+                            <div class="info-item">
+                                <label>Category</label>
+                                <p>{{ form_request.form.get_category_display }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Delivery Plan</label>
+                                <p><span class="status-badge" style="background: var(--info-light); color: var(--info-color);"><i class="fas fa-truck-loading"></i> {{ form_request.get_delivery_mode_display }}</span></p>
+                            </div>
+                            <div class="info-item">
+                                <label>Date Submitted</label>
+                                <p>{{ form_request.requested_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+
+                        {% if form_request.approved_at %}
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Approved Date</label>
+                                <p>{{ form_request.approved_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Approved By</label>
+                                <p>Administration Office</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if form_request.completed_at %}
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Completed Date</label>
+                                <p>{{ form_request.completed_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Status</label>
+                                <p><span class="badge badge-success">Ready for Download</span></p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane">
+                        <h2>Request Details</h2>
+
+                        {% if form_request.reason_for_request %}
+                        <div class="detail-section">
+                            <h3>Reason for Request</h3>
+                            <p>{{ form_request.reason_for_request }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if form_request.notes %}
+                        <div class="detail-section">
+                            <h3>Notes from Administration</h3>
+                            <div class="notes-box">
+                                {{ form_request.notes }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="detail-section">
+                            <h3>Processing Status</h3>
+                            <div class="status-timeline">
+                                <div class="timeline-step completed">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <h4>Submitted</h4>
+                                        <p>{{ form_request.requested_at|date:"M d, Y H:i" }}</p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="timeline-step {% if form_request.status == 'pending' or form_request.status == 'approved' or form_request.status == 'processing' or form_request.status == 'completed' %}completed{% endif %}">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <h4>Under Review</h4>
+                                        <p>Typically within 24 hours</p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="timeline-step {% if form_request.status == 'approved' or form_request.status == 'processing' or form_request.status == 'completed' %}completed{% endif %}">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <h4>Approved</h4>
+                                        {% if form_request.approved_at %}
+                                        <p>{{ form_request.approved_at|date:"M d, Y H:i" }}</p>
+                                        {% else %}
+                                        <p>Pending approval</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="timeline-step {% if form_request.status == 'processing' or form_request.status == 'completed' %}completed{% endif %}">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <h4>Processing</h4>
+                                        <p>Document is being prepared</p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="timeline-step {% if form_request.status == 'completed' %}completed{% endif %}">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <h4>{% if form_request.delivery_mode == 'email' %}Sent to Email{% else %}Ready
+                                            for Release{% endif %}</h4>
+                                        {% if form_request.completed_at %}
+                                        <p>{{ form_request.completed_at|date:"M d, Y H:i" }}</p>
+                                        {% else %}
+                                        <p>Awaiting completion</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if form_request.status == 'completed' %}
+                <div class="request-actions">
+                    <a href="{{ form_request.form.document.url }}" download class="btn btn-primary btn-large">
+                        <i class="fas fa-download"></i> Download Form
+                    </a>
+                    <a href="{% url 'download_receipt' form_request.pk %}" class="btn btn-outline btn-large">
+                        <i class="fas fa-file-invoice"></i> Download Receipt
+                    </a>
+                    <a href="{% url 'form_list' %}" class="btn btn-secondary">
+                        Request Another Form
+                    </a>
+                </div>
+                {% elif form_request.status == 'rejected' %}
+                <div class="alert alert-danger">
+                    <strong>Request Rejected</strong>
+                    <p>{{ form_request.notes|default:"Contact the administration office for more information." }}</p>
+                    <a href="#" class="btn btn-outline">Contact Support</a>
+                </div>
+                {% endif %}
+
+                <!-- Admin Actions (Only visible to staff) -->
+                {% if user.is_staff %}
+                <div class="request-actions"
+                    style="background: var(--bg-light); border-top: 2px solid var(--border-color); margin-top: 2rem; padding-top: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">
+                        <i class="fas fa-user-shield"></i> Admin Actions
+                    </h3>
+
+                    <div
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        {% if form_request.status == 'pending' %}
+                        <!-- Accept Form -->
+                        <form method="post" action="{% url 'accept_request' form_request.pk %}"
+                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--success-color);">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="request_detail">
+                            <h4 style="color: var(--success-color); margin-bottom: 1rem;">
+                                <i class="fas fa-check-circle"></i> Accept Request
+                            </h4>
+                            <div class="form-group">
+                                <label for="accept_notes">Notes (Optional)</label>
+                                <textarea name="admin_notes" id="accept_notes" class="form-control" rows="3"
+                                    placeholder="Add any notes for the student..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success" style="width: 100%;">
+                                <i class="fas fa-check"></i> Approve Request
+                            </button>
+                        </form>
+
+                        <!-- Reject Form -->
+                        <form method="post" action="{% url 'reject_request' form_request.pk %}"
+                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--danger-color);">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="request_detail">
+                            <h4 style="color: var(--danger-color); margin-bottom: 1rem;">
+                                <i class="fas fa-times-circle"></i> Reject Request
+                            </h4>
+                            <div class="form-group">
+                                <label for="reject_notes">Reason (Optional)</label>
+                                <textarea name="admin_notes" id="reject_notes" class="form-control" rows="3"
+                                    placeholder="Explain why this request is being rejected..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger" style="width: 100%;">
+                                <i class="fas fa-times"></i> Reject Request
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if form_request.status == 'approved' %}
+                        <!-- Process Form -->
+                        <form method="post" action="{% url 'process_request' form_request.pk %}"
+                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--primary-color);">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="request_detail">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">
+                                <i class="fas fa-cog"></i> Mark as Processing
+                            </h4>
+                            <div class="form-group">
+                                <label for="process_notes">Notes (Optional)</label>
+                                <textarea name="admin_notes" id="process_notes" class="form-control" rows="3"
+                                    placeholder="Add any processing updates..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-cog"></i> Start Processing
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if form_request.status == 'processing' %}
+                        <!-- Complete Form -->
+                        <form method="post" action="{% url 'complete_request' form_request.pk %}"
+                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--success-color);">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="request_detail">
+                            <h4 style="color: var(--success-color); margin-bottom: 1rem;">
+                                <i class="fas fa-check-double"></i> Mark as Completed
+                            </h4>
+                            <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">Confirm that the document is
+                                ready for the student.</p>
+                            <button type="submit" class="btn btn-success" style="width: 100%;">
+                                <i class="fas fa-check-double"></i> Confirm Completion
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="request-detail-sidebar">
+            <div class="sidebar-card">
+                <h3>Help & Support</h3>
+                <p>If you have any questions about your request, please contact the administration office.</p>
+                <a href="mailto:admin@school.com" class="btn btn-outline btn-full">
+                    <i class="fas fa-envelope"></i> Contact Admin
+                </a>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>Form Information</h3>
+                <p><strong>File Type:</strong> {{ form_request.form.file_extension }}</p>
+                <p><strong>Category:</strong> {{ form_request.form.get_category_display }}</p>
+                <p><strong>Created:</strong> {{ form_request.form.created_at|date:"M d, Y" }}</p>
+            </div>
+
+            <div class="sidebar-card highlight">
+                <h3>Processing Time</h3>
+                <p>Most requests are processed within <strong>24 hours</strong></p>
+                <p class="text-small">For urgent requests, contact the admin office directly.</p>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

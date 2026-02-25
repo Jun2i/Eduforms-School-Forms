@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Role - {{ role.get_role_display }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-edit"></i> Edit Role: {{ role.get_role_display }}</h1>
+        <p>Configure permissions for {{ role.get_role_display }} users</p>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 30px; margin-bottom: 50px;">
+    <div style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px; max-width: 800px;">
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Role Description -->
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label class="admin-label">Role Description</label>
+                {{ form.description }}
+                <small style="color: #666; display: block; margin-top: 5px;">Brief description of this role's purpose.</small>
+            </div>
+
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid #e6e6e6;">
+
+            <!-- Permission Sections -->
+            <h3 style="color: var(--primary-color); margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">
+                <i class="fas fa-lock"></i> Permissions
+            </h3>
+
+            <!-- System Management Permissions -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <i class="fas fa-cogs"></i> System Management
+                </h4>
+
+                <div style="display: grid; gap: 12px; margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+                        {{ form.can_manage_settings }}
+                        <span><strong>Manage System Settings</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can access and modify system-wide settings</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_manage_users }}
+                        <span><strong>Manage Users</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can create, edit, and delete user accounts</small>
+                </div>
+            </div>
+
+            <!-- Request Management Permissions -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <i class="fas fa-file"></i> Request Management
+                </h4>
+
+                <div style="display: grid; gap: 12px; margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+                        {{ form.can_manage_requests }}
+                        <span><strong>Manage Requests</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can view, edit, and delete form requests</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_approve_requests }}
+                        <span><strong>Approve Requests</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can change request status and approve submissions</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_verify_student }}
+                        <span><strong>Verify Students</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can verify student status and enrollment</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_manage_forms }}
+                        <span><strong>Manage Forms</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can create, edit, and manage available forms</small>
+                </div>
+            </div>
+
+            <!-- Communication Permissions -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <i class="fas fa-bell"></i> Communication
+                </h4>
+
+                <div style="display: grid; gap: 12px; margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+                        {{ form.can_send_notifications }}
+                        <span><strong>Send Notifications</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can send emails and SMS notifications to students</small>
+                </div>
+            </div>
+
+            <!-- Analytics Permissions -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <i class="fas fa-chart-bar"></i> Analytics & Reporting
+                </h4>
+
+                <div style="display: grid; gap: 12px; margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+                        {{ form.can_view_analytics }}
+                        <span><strong>View Analytics</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can access system reports and analytics</small>
+                </div>
+            </div>
+
+            <!-- User Profile Permissions -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <i class="fas fa-user"></i> User Permissions
+                </h4>
+
+                <div style="display: grid; gap: 12px; margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+                        {{ form.can_view_own_profile }}
+                        <span><strong>View Own Profile</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can view their own profile information</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_submit_requests }}
+                        <span><strong>Submit Requests</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can submit new form requests</small>
+
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 12px; margin-bottom: 0;">
+                        {{ form.can_view_own_requests }}
+                        <span><strong>View Own Requests</strong></span>
+                    </label>
+                    <small style="color: #666; margin-left: 30px; display: block; margin-top: -8px;">Can view their own request history</small>
+                </div>
+            </div>
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert" style="margin-bottom: 20px;">
+                <ul>
+                    {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Submit Buttons -->
+            <div style="display: flex; gap: 10px; padding: 20px 0; border-top: 1px solid #e6e6e6;">
+                <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-save"></i> Update Role
+                </button>
+                <a href="{% url 'admin_roles_management' %}" class="btn btn-secondary" style="display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 20px;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .admin-label {
+        display: block;
+        color: #333;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 0.95em;
+    }
+
+    .form-control,
+    textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .form-control:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        filter: brightness(0.9);
+    }
+
+    .btn-secondary {
+        background: #ddd;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background: #ccc;
+    }
+
+    .alert-danger {
+        background: #f8d7da;
+        border: 1px solid #dc3545;
+        border-radius: 4px;
+        padding: 12px 16px;
+        color: #721c24;
+    }
+
+    .alert-danger ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 15px;
+        }
+    }
+</style>
+{% endblock %}

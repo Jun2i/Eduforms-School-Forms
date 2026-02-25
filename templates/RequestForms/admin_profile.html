@@ -1,0 +1,840 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load profile_tags %}
+
+{% block title %}Admin Profile - {{ school_settings.school_name|default:"EduForms" }}{% endblock %}
+
+{% block content %}
+<div class="admin-profile-container">
+    <div class="container py-4">
+        <!-- Profile Header -->
+        <div class="profile-header-card mb-4 wow fadeIn">
+            <div class="profile-cover"></div>
+            <div class="profile-header-content">
+                <div class="profile-avatar-wrapper">
+                    <div class="profile-avatar">
+                        {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture.url }}" alt="{{ user.get_full_name }}"
+                            id="profile-img-preview">
+                        {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        {% endif %}
+                        <form id="avatar-form" action="{% url 'admin_profile' %}" method="POST"
+                            enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <label for="profile_picture" class="avatar-edit-btn">
+                                <i class="fas fa-camera"></i>
+                                <input type="file" name="profile_picture" id="profile_picture" hidden
+                                    onchange="this.form.submit()">
+                            </label>
+                        </form>
+                    </div>
+                </div>
+                <div class="profile-basic-info">
+                    <div class="d-flex align-items-center flex-wrap gap-3">
+                        <h1 class="profile-name">{{ user.get_full_name|default:user.username }}</h1>
+                        <span class="badge badge-role">{{ role_name }}</span>
+                        <span class="badge badge-status active">Active</span>
+                    </div>
+                    <div class="profile-meta">
+                        <span><i class="fas fa-id-badge"></i> ID: {% get_display_id user %}</span>
+                        <span><i class="fas fa-envelope"></i> {{ user.email }}</span>
+                        <span><i class="fas fa-building"></i> Registrar Department</span>
+                    </div>
+                </div>
+                <div class="profile-header-actions">
+                    <button class="btn btn-primary-alt" onclick="toggleEditModal()">
+                        <i class="fas fa-user-edit"></i> Edit Profile
+                    </button>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-navy" style="text-decoration: none;">
+                        <i class="fas fa-key"></i> Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Details and Security -->
+            <div class="col-lg-8">
+                <!-- Account Information Section -->
+                <div class="content-card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>Account Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Username</label>
+                                <span>{{ user.username }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Full Name</label>
+                                <span>{% get_display_name user %}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Email Address</label>
+                                <span>{{ user.email }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Role</label>
+                                <span>{{ role_name }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Department</label>
+                                <span>Registrar's Office</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Date Joined</label>
+                                <span>{{ user.date_joined|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Last Login</label>
+                                <span>{{ user.last_login|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Account Status</label>
+                                <span class="status-indicator active">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Section -->
+                <div class="content-card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Security & Access</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="security-options">
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <h4>Two-Factor Authentication</h4>
+                                    <p>Add an extra layer of security to your account.</p>
+                                </div>
+                                <div class="security-action">
+                                    <label class="switch">
+                                        <input type="checkbox">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <h4>Device Management</h4>
+                                    <p>Manage your active sessions and connected devices.</p>
+                                </div>
+                                <div class="security-action">
+                                    <button class="btn btn-sm btn-outline-danger">Logout All Devices</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="login-activity mt-4">
+                            <h4>Recent Login Activity</h4>
+                            <div class="activity-table-wrapper">
+                                <table class="activity-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Action</th>
+                                            <th>Device/Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for activity in login_activity %}
+                                        <tr>
+                                            <td>{{ activity.timestamp|date:"M d, Y H:i" }}</td>
+                                            <td><span class="text-success">{{ activity.action }}</span></td>
+                                            <td>{{ activity.device }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Statistics -->
+            <div class="col-lg-4">
+                <div class="content-card mb-4 sticky-top-offset">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Activity Overview</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-vertical">
+                            <div class="stat-mini-card">
+                                <div class="stat-icon bg-soft-blue">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <label>Total Processed</label>
+                                    <h3>{{ processed_count }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-mini-card">
+                                <div class="stat-icon bg-soft-yellow">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <label>Pending Requests</label>
+                                    <h3>{{ pending_count }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-mini-card">
+                                <div class="stat-icon bg-soft-green">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <label>Approved Requests</label>
+                                    <h3>{{ approved_count }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-mini-card">
+                                <div class="stat-icon bg-soft-red">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <label>Rejected Requests</label>
+                                    <h3>{{ rejected_count }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="performance-indicator mt-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted small">Processing Efficiency</span>
+                                <span class="text-navy small bold">85%</span>
+                            </div>
+                            <div class="progress-bar-thin">
+                                <div class="progress-fill" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal-custom">
+    <div class="modal-content-custom">
+        <div class="modal-header-custom">
+            <h3>Edit Profile Information</h3>
+            <button onclick="toggleEditModal()" class="close-modal">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'admin_profile' %}">
+            {% csrf_token %}
+            <div class="modal-body-custom">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                    </div>
+                </div>
+                <div class="form-group mt-3">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                </div>
+                <div class="form-group mt-3">
+                    <label>Contact Number</label>
+                    <input type="text" name="phone" class="form-control" value="{{ profile.phone }}">
+                </div>
+            </div>
+            <div class="modal-footer-custom">
+                <button type="button" class="btn btn-secondary" onclick="toggleEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary-alt">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    :root {
+        --navy-blue: #0A2647;
+        --soft-navy: #144272;
+        --academic-blue: #205295;
+        --light-gray: #F8F9FA;
+        --border-color: #E9ECEF;
+        --text-muted: #6C757D;
+    }
+
+    .admin-profile-container {
+        background-color: var(--light-gray);
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Profile Header Card */
+    .profile-header-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+    }
+
+    .profile-cover {
+        height: 180px;
+        background: linear-gradient(135deg, var(--navy-blue) 0%, var(--academic-blue) 100%);
+        position: relative;
+    }
+
+    .profile-cover::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('https://www.transparenttextures.com/patterns/cubes.png');
+        opacity: 0.1;
+    }
+
+    .profile-header-content {
+        padding: 0 40px 40px;
+        display: flex;
+        align-items: flex-end;
+        gap: 35px;
+        margin-top: -80px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .profile-avatar-wrapper {
+        position: relative;
+    }
+
+    .profile-avatar {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        border: 6px solid #fff;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .profile-avatar:hover {
+        transform: scale(1.02);
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        font-size: 60px;
+        color: var(--academic-blue);
+    }
+
+    .avatar-edit-btn {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        width: 36px;
+        height: 36px;
+        background: var(--academic-blue);
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.3s;
+        border: 3px solid #fff;
+    }
+
+    .avatar-edit-btn:hover {
+        background: var(--navy-blue);
+        transform: scale(1.1);
+    }
+
+    .profile-basic-info {
+        flex: 1;
+        padding-bottom: 10px;
+    }
+
+    .profile-name {
+        font-size: 36px;
+        font-weight: 800;
+        color: #fff;
+        margin: 0;
+        font-family: 'Outfit', sans-serif;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .badge-role {
+        background: var(--navy-blue);
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 14px;
+        box-shadow: 0 4px 10px rgba(10, 38, 71, 0.2);
+    }
+
+    .badge-status.active {
+        background: #10b981;
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .profile-meta {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .profile-meta i {
+        margin-right: 10px;
+        color: #fff;
+        opacity: 0.9;
+    }
+
+    .profile-header-actions {
+        display: flex;
+        gap: 12px;
+        padding-bottom: 20px;
+    }
+
+    /* Content Cards */
+    .content-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+    }
+
+    .card-header i {
+        color: var(--academic-blue);
+        font-size: 18px;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--navy-blue);
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .card-body {
+        padding: 24px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .info-item label {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .info-item span {
+        font-size: 15px;
+        color: var(--navy-blue);
+        font-weight: 500;
+    }
+
+    /* Security Styles */
+    .security-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .security-info h4 {
+        font-size: 16px;
+        margin: 0;
+        color: var(--navy-blue);
+        font-weight: 600;
+    }
+
+    .security-info p {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Activity Table */
+    .activity-table-wrapper {
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .activity-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .activity-table th {
+        background: var(--light-gray);
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--navy-blue);
+    }
+
+    .activity-table td {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Stat Mini Cards */
+    .stats-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .stat-mini-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        border-radius: 10px;
+        background: var(--light-gray);
+        transition: 0.3s;
+    }
+
+    .stat-mini-card:hover {
+        transform: translateX(5px);
+        background: #fff;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .bg-soft-blue {
+        background: #EBF2FF;
+        color: var(--academic-blue);
+    }
+
+    .bg-soft-yellow {
+        background: #FFF9EB;
+        color: #F59E0B;
+    }
+
+    .bg-soft-green {
+        background: #E7F9ED;
+        color: #28a745;
+    }
+
+    .bg-soft-red {
+        background: #FFF1F1;
+        color: #EF4444;
+    }
+
+    .stat-content label {
+        font-size: 12px;
+        color: var(--text-muted);
+        display: block;
+    }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--navy-blue);
+    }
+
+    /* Custom Buttons */
+    .btn-primary-alt {
+        background: var(--academic-blue);
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(32, 82, 149, 0.2);
+    }
+
+    .btn-primary-alt:hover {
+        background: var(--navy-blue);
+        box-shadow: 0 6px 15px rgba(32, 82, 149, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-navy {
+        background: #fff;
+        color: var(--navy-blue);
+        border: 2px solid var(--navy-blue);
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-outline-navy:hover {
+        background: var(--navy-blue);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(10, 38, 71, 0.1);
+    }
+
+    /* Modal Styles */
+    .modal-custom {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content-custom {
+        background: #fff;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header-custom {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header-custom h3 {
+        margin: 0;
+        color: var(--navy-blue);
+        font-size: 20px;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--text-muted);
+    }
+
+    .modal-body-custom {
+        padding: 25px;
+    }
+
+    .modal-footer-custom {
+        padding: 20px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    /* Switch toggle */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 24px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+    }
+
+    input:checked+.slider {
+        background-color: var(--academic-blue);
+    }
+
+    input:focus+.slider {
+        box-shadow: 0 0 1px var(--academic-blue);
+    }
+
+    input:checked+.slider:before {
+        transform: translateX(22px);
+    }
+
+    .slider.round {
+        border-radius: 34px;
+    }
+
+    .slider.round:before {
+        border-radius: 50%;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+        .profile-header-content {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: -70px;
+            padding: 0 20px 25px;
+            gap: 20px;
+        }
+
+        .profile-name {
+            font-size: 28px;
+        }
+
+        .profile-header-actions {
+            margin-top: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-meta {
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .profile-header-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .btn-primary-alt,
+        .btn-outline-navy {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .profile-name {
+            font-size: 24px;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+        }
+
+        .profile-cover {
+            height: 140px;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+    }
+</style>
+
+<script>
+    function toggleEditModal() {
+        const modal = document.getElementById('editProfileModal');
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        } else {
+            modal.style.display = 'flex';
+        }
+    }
+
+    // Close modal on outside click
+    window.onclick = function (event) {
+        const modal = document.getElementById('editProfileModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}
