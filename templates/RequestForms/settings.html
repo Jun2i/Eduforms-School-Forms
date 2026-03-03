@@ -14,7 +14,6 @@
     <div style="display: flex; gap: 20px; margin-top: 30px;">
         <!-- Settings Navigation Sidebar -->
         <div style="flex: 0 0 250px;">
-<<<<<<< HEAD
             <div class="settings-nav"
                 style="background: #f8f9fa; border-radius: 8px; padding: 20px; position: sticky; top: 20px;">
                 <h4 style="margin-top: 0; color: var(--primary-color);">Settings Menu</h4>
@@ -29,18 +28,6 @@
                     </a>
                     <a href="#preferences" class="settings-nav-item" onclick="switchTab('preferences')"
                         style="display: block; padding: 10px 15px; border-radius: 4px; color: #333; text-decoration: none; cursor: pointer; transition: all 0.3s;">
-=======
-            <div class="settings-nav" style="background: #f8f9fa; border-radius: 8px; padding: 20px; position: sticky; top: 20px;">
-                <h4 style="margin-top: 0; color: var(--primary-color);">Settings Menu</h4>
-                <nav style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="#notifications" class="settings-nav-item active" onclick="switchTab('notifications')" style="display: block; padding: 10px 15px; border-radius: 4px; background: var(--primary-color); color: white; text-decoration: none; cursor: pointer;">
-                        <i class="fas fa-bell"></i> Notifications
-                    </a>
-                    <a href="#security" class="settings-nav-item" onclick="switchTab('security')" style="display: block; padding: 10px 15px; border-radius: 4px; color: #333; text-decoration: none; cursor: pointer; transition: all 0.3s;">
-                        <i class="fas fa-lock"></i> Security
-                    </a>
-                    <a href="#preferences" class="settings-nav-item" onclick="switchTab('preferences')" style="display: block; padding: 10px 15px; border-radius: 4px; color: #333; text-decoration: none; cursor: pointer; transition: all 0.3s;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                         <i class="fas fa-sliders-h"></i> Preferences
                     </a>
                 </nav>
@@ -51,12 +38,8 @@
         <div style="flex: 1;">
             <!-- Notification Settings Section -->
             <div id="notifications-tab" class="settings-tab active" style="display: block;">
-<<<<<<< HEAD
                 <div class="settings-card"
                     style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px; margin-bottom: 20px;">
-=======
-                <div class="settings-card" style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px; margin-bottom: 20px;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                     <div style="display: flex; align-items: center; margin-bottom: 20px; gap: 10px;">
                         <i class="fas fa-bell" style="font-size: 24px; color: var(--primary-color);"></i>
                         <h2 style="margin: 0; color: var(--primary-color);">Notification Settings</h2>
@@ -70,7 +53,6 @@
 
                         <!-- Email Notifications -->
                         <div style="margin-bottom: 30px;">
-<<<<<<< HEAD
                             <h4
                                 style="color: var(--primary-color); border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 15px;">
                                 <i class="fas fa-envelope"></i> Email Notifications
@@ -79,70 +61,42 @@
                             <div class="form-group" style="margin-bottom: 15px;">
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                            <h4 style="color: var(--primary-color); border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 15px;">
-                                <i class="fas fa-envelope"></i> Email Notifications
-                            </h4>
-                            
-                            <div class="form-group" style="margin-bottom: 15px;">
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.email_on_request_submitted }}
                                     <span>Email me when I submit a new form request</span>
                                 </label>
                                 {% if notification_form.email_on_request_submitted.help_text %}
-<<<<<<< HEAD
                                 <small style="color: #666; margin-left: 30px; display: block;">{{
                                     notification_form.email_on_request_submitted.help_text|safe }}</small>
-=======
-                                <small style="color: #666; margin-left: 30px; display: block;">{{ notification_form.email_on_request_submitted.help_text|safe }}</small>
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                 {% endif %}
                             </div>
 
                             <div class="form-group" style="margin-bottom: 15px;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.email_on_status_changed }}
                                     <span>Notify me when request status changes</span>
                                 </label>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 15px;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.email_on_deadline_approaching }}
                                     <span>Alert me when deadline is approaching</span>
                                 </label>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 15px;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.email_on_form_available }}
                                     <span>Notify me about newly available forms</span>
                                 </label>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 0;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.email_on_maintenance }}
                                     <span>System maintenance and important notices</span>
                                 </label>
@@ -150,44 +104,28 @@
                         </div>
 
                         <!-- SMS Notifications -->
-<<<<<<< HEAD
                         <div
                             style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #ddd;">
                             <h4 style="color: var(--primary-color); margin-top: 0;">
                                 <i class="fas fa-sms"></i> SMS Notifications
                             </h4>
 
-=======
-                        <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #ddd;">
-                            <h4 style="color: var(--primary-color); margin-top: 0;">
-                                <i class="fas fa-sms"></i> SMS Notifications
-                            </h4>
-                            
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             <div class="form-group" style="margin-bottom: 15px;">
                                 <label style="color: #666;">Mobile Number</label>
                                 {{ notification_form.phone_number }}
                             </div>
 
                             <div class="form-group" style="margin-bottom: 15px;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.sms_on_status_changed }}
                                     <span>SMS when request status changes</span>
                                 </label>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 0;">
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.sms_on_deadline_approaching }}
                                     <span>SMS when deadline is approaching</span>
                                 </label>
@@ -207,18 +145,13 @@
                                 <h4 style="color: var(--primary-color); margin-top: 0;">
                                     <i class="fas fa-moon"></i> Quiet Hours
                                 </h4>
-<<<<<<< HEAD
                                 <label
                                     style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; cursor: pointer;">
-=======
-                                <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; cursor: pointer;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                     {{ notification_form.quiet_hours_enabled }}
                                     <span>Enable quiet hours (no notifications)</span>
                                 </label>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                                     <div>
-<<<<<<< HEAD
                                         <label
                                             style="display: block; color: #666; font-size: 0.9em; margin-bottom: 5px;">From</label>
                                         {{ notification_form.quiet_hours_start }}
@@ -226,13 +159,6 @@
                                     <div>
                                         <label
                                             style="display: block; color: #666; font-size: 0.9em; margin-bottom: 5px;">To</label>
-=======
-                                        <label style="display: block; color: #666; font-size: 0.9em; margin-bottom: 5px;">From</label>
-                                        {{ notification_form.quiet_hours_start }}
-                                    </div>
-                                    <div>
-                                        <label style="display: block; color: #666; font-size: 0.9em; margin-bottom: 5px;">To</label>
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                         {{ notification_form.quiet_hours_end }}
                                     </div>
                                 </div>
@@ -248,19 +174,12 @@
 
                         <!-- Submit Button -->
                         <div style="display: flex; gap: 10px; padding-top: 20px; border-top: 1px solid #e6e6e6;">
-<<<<<<< HEAD
                             <button type="submit" class="btn btn-primary"
                                 style="display: flex; align-items: center; gap: 8px;">
                                 <i class="fas fa-save"></i> Save Notification Settings
                             </button>
                             <a href="{% url 'home' %}" class="btn btn-secondary"
                                 style="display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 20px;">
-=======
-                            <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
-                                <i class="fas fa-save"></i> Save Notification Settings
-                            </button>
-                            <a href="{% url 'home' %}" class="btn btn-secondary" style="display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 20px;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                                 <i class="fas fa-times"></i> Cancel
                             </a>
                         </div>
@@ -270,17 +189,12 @@
 
             <!-- Security Section -->
             <div id="security-tab" class="settings-tab" style="display: none;">
-<<<<<<< HEAD
                 <div class="settings-card"
                     style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px;">
-=======
-                <div class="settings-card" style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                     <div style="display: flex; align-items: center; margin-bottom: 20px; gap: 10px;">
                         <i class="fas fa-lock" style="font-size: 24px; color: var(--primary-color);"></i>
                         <h2 style="margin: 0; color: var(--primary-color);">Security Settings</h2>
                     </div>
-<<<<<<< HEAD
 
                     <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
                         <h4 style="margin-top: 0;">Password Management</h4>
@@ -288,20 +202,10 @@
                         <a href="{% url 'password_change' %}" class="btn btn-outline">
                             <i class="fas fa-key"></i> Change Password
                         </a>
-=======
-                    
-                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                        <h4 style="margin-top: 0;">Password Management</h4>
-                        <p style="color: #666;">Keep your account secure by regularly updating your password.</p>
-                        <button class="btn btn-outline" disabled style="opacity: 0.6; cursor: not-allowed;">
-                            <i class="fas fa-key"></i> Change Password (Coming Soon)
-                        </button>
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                     </div>
 
                     <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
                         <h4 style="margin-top: 0;">Two-Factor Authentication</h4>
-<<<<<<< HEAD
                         <p style="color: #666; margin-bottom: 20px;">Add an extra layer of security to your account.</p>
                         {% if user.student_profile.is_2fa_enabled %}
                         <div style="display: flex; align-items: center; gap: 15px;">
@@ -323,33 +227,20 @@
                             <i class="fas fa-shield-halved"></i> Enable 2FA
                         </a>
                         {% endif %}
-=======
-                        <p style="color: #666;">Add an extra layer of security to your account.</p>
-                        <button class="btn btn-outline" disabled style="opacity: 0.6; cursor: not-allowed;">
-                            <i class="fas fa-shield-alt"></i> Enable 2FA (Coming Soon)
-                        </button>
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                     </div>
                 </div>
             </div>
 
             <!-- Preferences Section -->
             <div id="preferences-tab" class="settings-tab" style="display: none;">
-<<<<<<< HEAD
                 <div class="settings-card"
                     style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px;">
-=======
-                <div class="settings-card" style="background: white; border: 1px solid #e6e6e6; border-radius: 8px; padding: 30px;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                     <div style="display: flex; align-items: center; margin-bottom: 20px; gap: 10px;">
                         <i class="fas fa-sliders-h" style="font-size: 24px; color: var(--primary-color);"></i>
                         <h2 style="margin: 0; color: var(--primary-color);">Preferences</h2>
                     </div>
-<<<<<<< HEAD
 
-=======
-                    
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
                     <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
                         <h4 style="margin-top: 0;">Language & Localization</h4>
                         <div class="form-group">
@@ -396,10 +287,8 @@
             opacity: 0;
             transform: translateY(10px);
         }
-<<<<<<< HEAD
 
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -473,39 +362,26 @@
         // Hide all tabs
         const tabs = document.querySelectorAll('.settings-tab');
         tabs.forEach(tab => tab.style.display = 'none');
-<<<<<<< HEAD
 
-=======
-        
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
         // Remove active class from all nav items
         const navItems = document.querySelectorAll('.settings-nav-item');
         navItems.forEach(item => {
             item.style.background = '';
             item.style.color = '#333';
         });
-<<<<<<< HEAD
 
-=======
-        
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
         // Show selected tab
         const selectedTab = document.getElementById(tabName + '-tab');
         if (selectedTab) {
             selectedTab.style.display = 'block';
         }
-<<<<<<< HEAD
 
-=======
-        
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
         // Add active class to clicked nav item
         event.target.closest('.settings-nav-item').style.background = 'var(--primary-color)';
         event.target.closest('.settings-nav-item').style.color = 'white';
     }
 </script>
-<<<<<<< HEAD
 {% endblock %}
-=======
-{% endblock %}
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed

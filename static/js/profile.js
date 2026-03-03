@@ -33,7 +33,7 @@ function initProfilePage() {
     setupFormEditing(profileForm, editBtn || editProfileBtn, saveBtn, cancelBtn);
     setupAgeCalculation(dobInput, ageInput);
     setupProfilePictureUpload(profilePictureInput, profileForm);
-    
+
     // Handle delete profile picture
     if (deleteProfilePictureBtn) {
         deleteProfilePictureBtn.addEventListener('click', function (e) {
@@ -54,22 +54,15 @@ function setupFormEditing(form, editButton, saveBtn, cancelBtn) {
     let isEditing = false;
 
     // Edit button click handler
-<<<<<<< HEAD
     const handleEditClick = function (e) {
         e.preventDefault();
-=======
-    const handleEditClick = function () {
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         if (!isEditing) {
             enableEditing();
         }
     };
 
     if (editButton) editButton.addEventListener('click', handleEditClick);
-<<<<<<< HEAD
     if (editProfileBtn) editProfileBtn.addEventListener('click', handleEditClick);
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 
     // Cancel button clicks
     if (cancelBtn) {

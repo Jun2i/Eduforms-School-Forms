@@ -22,14 +22,33 @@
                         <a href="{% url 'my_requests' %}"
                             class="status-filter {% if not selected_status %}active{% endif %}">
                             <i class="fas fa-list"></i> All Requests
+                            <span class="filter-count">{{ user_total_requests }}</span>
                         </a>
-                        {% for value, label in status_choices %}
-                        <a href="?status={{ value }}"
-                            class="status-filter {% if selected_status == value %}active{% endif %}">
-                            <span class="status-dot status-{{ value }}"></span>
-                            {{ label }}
+                        <a href="?status=pending"
+                            class="status-filter {% if selected_status == 'pending' %}active{% endif %}">
+                            <span class="status-dot status-pending"></span> Pending
+                            <span class="filter-count">{{ user_pending_count }}</span>
                         </a>
-                        {% endfor %}
+                        <a href="?status=approved"
+                            class="status-filter {% if selected_status == 'approved' %}active{% endif %}">
+                            <span class="status-dot status-approved"></span> Approved
+                            <span class="filter-count">{{ user_approved_count }}</span>
+                        </a>
+                        <a href="?status=processing"
+                            class="status-filter {% if selected_status == 'processing' %}active{% endif %}">
+                            <span class="status-dot status-processing"></span> Processing
+                            <span class="filter-count">{{ user_processing_count }}</span>
+                        </a>
+                        <a href="?status=completed"
+                            class="status-filter {% if selected_status == 'completed' %}active{% endif %}">
+                            <span class="status-dot status-completed"></span> Completed
+                            <span class="filter-count">{{ user_completed_count }}</span>
+                        </a>
+                        <a href="?status=rejected"
+                            class="status-filter {% if selected_status == 'rejected' %}active{% endif %}">
+                            <span class="status-dot status-rejected"></span> Rejected
+                            <span class="filter-count">{{ user_rejected_count }}</span>
+                        </a>
                     </div>
                 </div>
 
@@ -54,7 +73,8 @@
                                 </a>
                             </h3>
                             <span class="category-badge">{{ form_request.form.get_category_display }}</span>
-                            <span class="delivery-badge status-badge status-processing"><i class="fas fa-truck-loading"></i> {{ form_request.get_delivery_mode_display }}</span>
+                            <span class="delivery-badge status-badge status-processing">
+                                <i class="fas fa-truck-loading"></i> {{ form_request.get_delivery_mode_display }}</span>
                         </div>
                         <span class="status-badge status-{{ form_request.status }}">
                             {{ form_request.get_status_display }}

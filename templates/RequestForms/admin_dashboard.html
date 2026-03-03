@@ -3,20 +3,27 @@
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-<div class="page-header">
+{% load static %}
+<div class="hero-section"
+    style="background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url('{% static 'img/school-bg.jpg' %}');">
     <div class="container">
-        <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
-        <p>Manage student form requests</p>
+        <div class="hero-content">
+            <div class="hero-copy">
+                <h1>Welcome to SchoolForms</h1>
+                <p>Administrator Portal: Manage student form requests</p>
+                <div class="hero-actions">
+                    <a href="{% url 'admin_requests' %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-clipboard-list"></i> Manage Requests
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="container">
     <!-- Statistics Cards -->
-<<<<<<< HEAD
     <div class="stats-grid">
-=======
-    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         <div class="stat-card">
             <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
                 <i class="fas fa-clock"></i>
@@ -92,13 +99,8 @@
                             <a href="{% url 'request_detail' form_request.pk %}">{{ form_request.form.name }}</a>
                         </h3>
                         <p class="text-muted">
-<<<<<<< HEAD
                             <i class="fas fa-user"></i>
                             {{ form_request.student.get_full_name|default:form_request.student.username }}
-=======
-                            <i class="fas fa-user"></i> {{
-                            form_request.student.get_full_name|default:form_request.student.username }}
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                             {% if form_request.student.student_profile %}
                             ({{ form_request.student.student_profile.roll_number }})
                             {% endif %}
@@ -128,11 +130,7 @@
                     </a>
 
                     {% if form_request.status == 'pending' %}
-<<<<<<< HEAD
                     <div class="request-actions">
-=======
-                    <div style="display: flex; gap: 0.5rem;">
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                         <form method="post" action="{% url 'accept_request' form_request.pk %}"
                             style="display: inline;">
                             {% csrf_token %}
@@ -163,5 +161,49 @@
         </div>
         {% endif %}
     </div>
+
+    <!-- Admin Calendar Section -->
+    {% if calendar_events %}
+    <section class="calendar-section"
+        style="padding: 4rem 0; background: #f8f9fa; border-radius: var(--border-radius-lg); margin-top: 3rem;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Release Schedule Timeline</h2>
+            <div class="calendar-wrapper"
+                style="background: white; padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-md);">
+                <div id="adminCalendar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FullCalendar Dependencies -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('adminCalendar');
+            var events = JSON.parse('{{ calendar_events|escapejs }}');
+
+            if (calendarEl) {
+                var calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: 'dayGridMonth',
+                    headerToolbar: {
+                        left: 'prev,next today',
+                        center: 'title',
+                        right: 'dayGridMonth,listMonth'
+                    },
+                    themeSystem: 'standard',
+                    height: 'auto',
+                    events: events,
+                    eventClick: function (info) {
+                        if (info.event.url) {
+                            window.location.href = info.event.url;
+                            info.jsEvent.preventDefault();
+                        }
+                    }
+                });
+                calendar.render();
+            }
+        });
+    </script>
+    {% endif %}
 </div>
 {% endblock %}

@@ -7,6 +7,15 @@ from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph
 
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+from django.conf import settings
+from .models import SystemSettings
+import logging
+
+logger = logging.getLogger(__name__)
+
 def generate_request_receipt(form_request):
     """
     Generates a PDF receipt for a form request.
@@ -96,6 +105,110 @@ def generate_request_receipt(form_request):
     
     buffer.seek(0)
     return buffer
+
+
+def send_school_email(subject_template, html_template, context, recipient_list):
+    """
+    Generic function to send school-branded emails.
+    """
+    settings_obj = SystemSettings.get_settings()
+    
+    # Add branding info to context
+    context.update({
+        'school_name': settings_obj.school_name,
+        'school_address': settings_obj.school_address,
+        'school_email': settings_obj.school_email,
+        'school_phone': settings_obj.school_phone,
+        'school_website': settings_obj.school_website,
+        'registrar_name': settings_obj.registrar_name,
+        'registrar_contact': settings_obj.registrar_contact,
+        'site_url': f"http://{getattr(settings, 'SITE_DOMAIN', '127.0.0.1:8000')}"
+    })
+    
+    try:
+        subject = render_to_string(subject_template, context).strip()
+        html_content = render_to_string(html_template, context)
+        text_content = strip_tags(html_content)
+        
+        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@school.edu')
+        
+        msg = EmailMultiAlternatives(subject, text_content, from_email, recipient_list)
+        msg.attach_alternative(html_content, "text/html")
+        msg.send()
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send email to {recipient_list}: {str(e)}")
+        return False
+
+
+def send_request_confirmation_email(form_request):
+    """
+    Sends a confirmation email to the student after submitting a request.
+    """
+    if not form_request.student.email:
+        logger.warning(f"No email found for student {form_request.student.username}")
+        return False
+        
+    context = {
+        'full_name': form_request.student.get_full_name() or form_request.student.username,
+        'student_id': getattr(form_request.student.student_profile, 'roll_number', form_request.student.username),
+        'form_name': form_request.form.name,
+        'submission_date': form_request.requested_at.strftime('%B %d, %Y at %I:%M %p'),
+        'request_id': form_request.id,
+        'request_status': form_request.get_status_display(),
+    }
+    
+    return send_school_email(
+        'RequestForms/emails/confirmation_subject.txt',
+        'RequestForms/emails/confirmation_email.html',
+        context,
+        [form_request.student.email]
+    )
+
+
+def send_request_approval_email(form_request):
+    """
+    Sends an approval email to the student.
+    """
+    if not form_request.student.email:
+        return False
+        
+    context = {
+        'full_name': form_request.student.get_full_name() or form_request.student.username,
+        'form_name': form_request.form.name,
+        'request_id': form_request.id,
+        'instructions': form_request.form.instructions or "Please visit the Registrar's Office to claim your document.",
+        'admin_notes': form_request.notes,
+    }
+    
+    return send_school_email(
+        'RequestForms/emails/approval_subject.txt',
+        'RequestForms/emails/approval_email.html',
+        context,
+        [form_request.student.email]
+    )
+
+
+def send_request_rejection_email(form_request):
+    """
+    Sends a rejection email to the student.
+    """
+    if not form_request.student.email:
+        return False
+        
+    context = {
+        'full_name': form_request.student.get_full_name() or form_request.student.username,
+        'form_name': form_request.form.name,
+        'request_id': form_request.id,
+        'admin_notes': form_request.notes,
+    }
+    
+    return send_school_email(
+        'RequestForms/emails/rejection_subject.txt',
+        'RequestForms/emails/rejection_email.html',
+        context,
+        [form_request.student.email]
+    )
 
 def generate_forms_catalog(forms):
     """

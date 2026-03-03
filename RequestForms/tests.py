@@ -69,7 +69,6 @@ class RequestSystemTests(TestCase):
         buffer = generate_request_receipt(req)
         self.assertIsInstance(buffer, io.BytesIO)
         self.assertGreater(buffer.getbuffer().nbytes, 0)
-<<<<<<< HEAD
 
     def test_admin_profile_access(self):
         # Student should be redirected or get error
@@ -83,5 +82,3 @@ class RequestSystemTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Admin Profile')
         self.assertContains(response, 'Activity Overview')
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed

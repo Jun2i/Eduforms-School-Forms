@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Approved</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #27ae60;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .footer {
+            background-color: #f9f9f9;
+            color: #777;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #27ae60;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background-color: #f0f9f4;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .admin-notes {
+            background-color: #fff9db;
+            border: 1px solid #ffe066;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Request Approved</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ full_name }},</p>
+            <p>Great news! Your request for <strong>{{ form_name }}</strong> (Ref: #{{ request_id }}) has been approved.
+            </p>
+
+            <div class="info-box">
+                <p><strong>Next Steps:</strong></p>
+                <p>{{ instructions }}</p>
+            </div>
+
+            {% if admin_notes %}
+            <div class="admin-notes">
+                <strong>Admin Remarks:</strong><br>
+                {{ admin_notes }}
+            </div>
+            {% endif %}
+
+            <p>If you need to view your request status or download any attached documents, please visit your dashboard.
+            </p>
+
+            <a href="{{ site_url }}/requests/{{ request_id }}/" class="button">Go to My Request</a>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 {{ school_name }}. All rights reserved.</p>
+            <p>{{ school_email }} | {{ school_phone }}</p>
+        </div>
+    </div>
+</body>
+
+</html>

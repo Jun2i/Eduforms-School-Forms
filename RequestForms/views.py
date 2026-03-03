@@ -1,23 +1,25 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.views import PasswordResetView, PasswordResetConfirmView
+from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.generic import ListView, DetailView, CreateView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login as auth_login, authenticate
 from django.contrib.auth.models import User
 from .models import (Form, FormRequest, StudentProfile, SystemSettings, Role, 
                      UserRoleAssignment, NotificationSettings)
 from .forms import (FormRequestForm, SignUpForm, StudentProfileUpdateForm, StaffSignUpForm,
-                    SystemSettingsForm, RoleForm, NotificationSettingsForm)
-<<<<<<< HEAD
+                    SystemSettingsForm, RoleForm, NotificationSettingsForm, CustomPasswordResetForm)
 import pyotp
 import qrcode
 import base64
+from .utils import (generate_request_receipt, 
+                     send_request_confirmation_email, send_request_approval_email, 
+                     send_request_rejection_email)
 from io import BytesIO
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 
 def staff_signup(request):
     """Registration for administrative staff"""
@@ -33,52 +35,52 @@ def staff_signup(request):
     return render(request, 'RequestForms/staff_signup.html', {'form': form})
 
 
-def staff_login(request):
-    """Authentication for administrative staff"""
-    if request.method == 'POST':
-        from django.contrib.auth.forms import AuthenticationForm
-        form = AuthenticationForm(data=request.POST)
-        if form.is_valid():
-            user = form.get_user()
-            if user.is_staff:
-                auth_login(request, user)
-                messages.success(request, f'Welcome back, {user.username}!')
-                return redirect('home')
-            else:
-                messages.error(request, 'This account does not have staff privileges.')
-        else:
-            messages.error(request, 'Invalid username or password.')
-    else:
-        from django.contrib.auth.forms import AuthenticationForm
-        form = AuthenticationForm()
-    return render(request, 'RequestForms/staff_login.html', {'form': form})
+# LEGACY staff_login removed in favor of unified_login
 
 def home(request):
-    """Home page with featured forms"""
+    """Public home page"""
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect('admin_dashboard')
+        return redirect('student_dashboard')
+    
+    forms = Form.objects.filter(is_active=True)[:6]
+    context = {
+        'featured_forms': forms,
+        'total_forms': Form.objects.filter(is_active=True).count(),
+        'total_requests': FormRequest.objects.count(),
+    }
+    return render(request, 'RequestForms/home_public.html', context)
+
+@login_required(login_url='login')
+def student_dashboard(request):
+    """Student dashboard showing personalized content"""
+    if request.user.is_staff:
+        return redirect('admin_dashboard')
+        
     forms = Form.objects.filter(is_active=True)[:6]
     
     # Calendar Events
     calendar_events = []
-    if request.user.is_authenticated:
-        user_requests = FormRequest.objects.filter(
-            student=request.user, 
-            expected_release_date__isnull=False
-        ).exclude(status='rejected')
-        
-        for req in user_requests:
-            calendar_events.append({
-                'title': f"{req.form.name} ({req.get_status_display()})",
-                'start': req.expected_release_date.strftime('%Y-%m-%d'),
-                'url': f"/requests/{req.pk}/",
-                'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
-                'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
-            })
+    user_requests = FormRequest.objects.filter(
+        student=request.user, 
+        expected_release_date__isnull=False
+    ).exclude(status='rejected')
+    
+    for req in user_requests:
+        calendar_events.append({
+            'title': f"{req.form.name} ({req.get_status_display()})",
+            'start': req.expected_release_date.strftime('%Y-%m-%d'),
+            'url': f"/requests/{req.pk}/",
+            'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
+            'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
+        })
             
     import json
     context = {
         'featured_forms': forms,
         'total_forms': Form.objects.filter(is_active=True).count(),
-        'total_requests': FormRequest.objects.count(),
+        'total_requests': FormRequest.objects.filter(student=request.user).count(),
         'calendar_events': json.dumps(calendar_events),
     }
     return render(request, 'RequestForms/home.html', context)
@@ -168,7 +170,6 @@ def profile_view(request):
                     'error': f'Failed to save profile picture: {str(e)}'
                 }, status=500)
         
-<<<<<<< HEAD
         # Handle general profile update via AJAX
         student_profile_form = StudentProfileUpdateForm(request.POST, request.FILES, instance=student_profile)
         if student_profile_form.is_valid():
@@ -204,13 +205,6 @@ def profile_view(request):
                 'success': False,
                 'error': student_profile_form.errors.as_text()
             }, status=400)
-=======
-        # If no file/action specified in AJAX request, return error
-        return JsonResponse({
-            'success': False,
-            'error': 'No action specified'
-        }, status=400)
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
     
     # Handle regular form submission (non-AJAX)
     if request.method == 'POST':
@@ -248,11 +242,7 @@ def profile_view(request):
         'form': form,
         'user': request.user,
     }
-<<<<<<< HEAD
     return render(request, 'RequestForms/profile_new.html', context)
-=======
-    return render(request, 'RequestForms/profile.html', context)
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 
 
 @login_required(login_url='login')
@@ -477,6 +467,14 @@ def request_form(request, pk):
             form_request.student = request.user
             form_request.save()
             
+            # Send confirmation email
+            try:
+                send_request_confirmation_email(form_request)
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Email error: {e}")
+                messages.warning(request, 'Request submitted, but confirmation email could not be sent.')
+
             messages.success(request, 'Form request submitted successfully!')
             return redirect('my_requests')
         else:
@@ -560,23 +558,29 @@ def logout_view(request):
     return redirect('home')
 
 
-def student_login(request):
-    """Authenticate using Student ID (can be username or roll_number)"""
+def unified_login(request):
+    """Authenticate using ID Number (can be username or roll_number) for both Students and Staff"""
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect('admin_dashboard')
+        return redirect('home')
+
     if request.method == 'POST':
-        student_id = request.POST.get('student_id', '').strip()
+        identifier = request.POST.get('student_id', '').strip()
         password = request.POST.get('password', '').strip()
+        remember_me = request.POST.get('remember_me') == 'on'
         
-        if not student_id or not password:
-            messages.error(request, 'Please provide both Student ID and password.')
+        if not identifier or not password:
+            messages.error(request, 'Please provide both ID Number and password.')
             return render(request, 'RequestForms/login.html')
 
-        # 1. Try to authenticate directly using student_id as the username
-        user = authenticate(request, username=student_id, password=password)
+        # 1. Try to authenticate directly using identifier as the username
+        user = authenticate(request, username=identifier, password=password)
         
         # 2. If that fails, try looking up via StudentProfile's roll_number
         if user is None:
             try:
-                profile = StudentProfile.objects.select_related('user').get(roll_number=student_id)
+                profile = StudentProfile.objects.select_related('user').get(roll_number=identifier)
                 user = authenticate(request, username=profile.user.username, password=password)
             except StudentProfile.DoesNotExist:
                 pass
@@ -585,7 +589,6 @@ def student_login(request):
             if not user.is_active:
                 messages.error(request, 'This account is disabled.')
             else:
-<<<<<<< HEAD
                 # Check for 2FA
                 try:
                     profile = user.student_profile
@@ -597,18 +600,20 @@ def student_login(request):
                     request.session['pre_2fa_user_id'] = user.id
                     return redirect('verify_2fa_login')
                 
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
                 auth_login(request, user)
+                
+                # Handling Remember Me
+                if not remember_me:
+                    request.session.set_expiry(0) # Browser close
+                
                 messages.success(request, f'Welcome back, {user.first_name or user.username}!')
-                return redirect('home')
+                
+                # Role-based redirection
+                if user.is_staff or user.is_superuser:
+                    return redirect('admin_dashboard')
+                return redirect('student_dashboard')
         else:
-            # Check if it was a missing ID or wrong password
-            if StudentProfile.objects.filter(roll_number=student_id).exists() or \
-               User.objects.filter(username=student_id).exists():
-                messages.error(request, 'Invalid password. Please try again.')
-            else:
-                messages.error(request, 'Student ID not found.')
+            messages.error(request, 'Invalid ID Number or Password')
                 
     return render(request, 'RequestForms/login.html')
 
@@ -634,6 +639,23 @@ def admin_dashboard(request):
     # Recent requests
     recent_requests = FormRequest.objects.filter(student__isnull=False, id__gt=0).order_by('-requested_at').select_related('student', 'form')[:10]
     
+    # Calendar Events for Admin
+    calendar_events = []
+    admin_events_source = FormRequest.objects.filter(
+        expected_release_date__isnull=False
+    ).exclude(status='rejected').select_related('student', 'form')
+    
+    for req in admin_events_source:
+        student_name = req.student.get_full_name() or req.student.username
+        calendar_events.append({
+            'title': f"{req.form.name} - {student_name} ({req.get_status_display()})",
+            'start': req.expected_release_date.strftime('%Y-%m-%d'),
+            'url': f"/requests/{req.pk}/",
+            'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
+            'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
+        })
+            
+    import json
     context = {
         'pending_count': pending_count,
         'approved_count': approved_count,
@@ -642,12 +664,12 @@ def admin_dashboard(request):
         'completed_count': completed_count,
         'total_count': total_count,
         'recent_requests': recent_requests,
+        'calendar_events': json.dumps(calendar_events),
     }
     return render(request, 'RequestForms/admin_dashboard.html', context)
 
 
 @login_required(login_url='login')
-<<<<<<< HEAD
 def admin_profile_view(request):
     """Admin/Staff profile management page"""
     if not request.user.is_staff:
@@ -719,8 +741,6 @@ def admin_profile_view(request):
 
 
 @login_required(login_url='login')
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
 def admin_requests(request):
     """View all form requests for admin"""
     if not request.user.is_staff:
@@ -773,6 +793,14 @@ def accept_request(request, pk):
                 form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
         form_request.save()
         
+        # Send approval email
+        try:
+            send_request_approval_email(form_request)
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).error(f"Email error: {e}")
+            messages.warning(request, 'Request approved, but notification email could not be sent.')
+
         messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} has been approved.')
         
         # Redirect back to where they came from
@@ -807,6 +835,14 @@ def reject_request(request, pk):
                 form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
         form_request.save()
         
+        # Send rejection email
+        try:
+            send_request_rejection_email(form_request)
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).error(f"Email error: {e}")
+            messages.warning(request, 'Request rejected, but notification email could not be sent.')
+
         messages.success(request, f'Request from {form_request.student.get_full_name() or form_request.student.username} has been rejected.')
         
         # Redirect back to where they came from
@@ -916,7 +952,6 @@ def download_forms_catalog(request):
     
     response = HttpResponse(pdf_buffer, content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="forms_catalog.pdf"'
-<<<<<<< HEAD
     return response
 
 @login_required(login_url='login')
@@ -1016,6 +1051,36 @@ def verify_2fa_login(request):
             messages.error(request, "Invalid authentication code.")
             
     return render(request, 'RequestForms/verify_2fa.html')
-=======
-    return response
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
+
+
+@login_required
+def get_pending_requests_count(request):
+    """API view to return the count of pending requests for admins"""
+    if not request.user.is_staff:
+        return JsonResponse({'error': 'Unauthorized'}, status=403)
+    
+    count = FormRequest.objects.filter(status='pending').count()
+    return JsonResponse({'count': count})
+
+
+class CustomPasswordResetView(PasswordResetView):
+    """Override PasswordResetView to use custom form and redirect to login with a success message"""
+    form_class = CustomPasswordResetForm
+
+    def form_valid(self, form):
+        messages.success(self.request, 'If an account exists with this email, a reset link has been sent. Please check your inbox and spam folder.')
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('login')
+
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    """Override PasswordResetConfirmView to redirect to login with a success message"""
+    def form_valid(self, form):
+        messages.success(self.request, 'Your password has been reset successfully. You can now log in with your new password.')
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('login')
+

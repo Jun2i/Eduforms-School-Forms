@@ -3,9 +3,41 @@ from .models import (FormRequest, StudentProfile, SystemSettings, Role,
                      UserRoleAssignment, NotificationSettings)
 import django.forms as django_forms
 from django.contrib.auth.models import User
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, PasswordResetForm
+from django.db.models import Q
 
+class CustomPasswordResetForm(PasswordResetForm):
+    """Custom password reset form that accepts ID Number (username) or Email"""
+    email = forms.CharField(
+        label="ID Number or Email",
+        max_length=254,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter your ID Number or Email'})
+    )
 
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if not self.get_users(email).exists():
+            raise forms.ValidationError("Account not found")
+        return email
+
+    def get_users(self, email):
+        """Given an ID Number or Email, find the user(s) uniquely and strictly"""
+        # Find all matching active users
+        users = User.objects.filter(
+            Q(email__iexact=email) | Q(username__iexact=email)
+        ).filter(is_active=True).distinct()
+        
+        # If no users found, return empty queryset
+        if not users.exists():
+            return users
+            
+        # If multiple users found, pick the primary one
+        # Use .filter(pk=...).distinct()[:1] to ensure it's a QuerySet 
+        # that Django's PasswordResetForm.save() can only iterate over ONCE.
+        staff = users.filter(is_staff=True).first()
+        primary_user = staff if staff else users.order_by('date_joined').first()
+        
+        return User.objects.filter(pk=primary_user.pk)
 
 class FormRequestForm(forms.ModelForm):
     class Meta:
@@ -211,12 +243,9 @@ class SignUpForm(UserCreationForm):
         roll = self.cleaned_data.get('student_id')
         if StudentProfile.objects.filter(roll_number=roll).exists():
             raise django_forms.ValidationError('A user with this Student ID already exists.')
-<<<<<<< HEAD
         # Also check if a User with this username (student ID) already exists
         if User.objects.filter(username=roll).exists():
             raise django_forms.ValidationError('A user with this Student ID already exists.')
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         return roll
 
     def clean(self):
@@ -228,10 +257,7 @@ class SignUpForm(UserCreationForm):
         return cleaned
 
     def save(self, commit=True):
-<<<<<<< HEAD
         from django.db import transaction
-=======
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         user = super().save(commit=False)
         roll = self.cleaned_data['student_id']
         name = self.cleaned_data['full_name']
@@ -246,14 +272,9 @@ class SignUpForm(UserCreationForm):
         user.username = roll
         
         if commit:
-<<<<<<< HEAD
             with transaction.atomic():
                 user.save()
                 StudentProfile.objects.update_or_create(user=user, defaults={'roll_number': roll, 'class_section': ''})
-=======
-            user.save()
-            StudentProfile.objects.create(user=user, roll_number=roll, class_section='')
->>>>>>> c06ad27a4672f35e19d491b909dbda4bac1618ed
         return user
 
 class StaffSignUpForm(UserCreationForm):

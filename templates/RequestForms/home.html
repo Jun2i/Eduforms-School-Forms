@@ -5,58 +5,59 @@
 {% block content %}
 {% load static %}
 <div class="hero-section"
-    style='background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url("{% static "img/school-bg.jpg" %}");'>
+    style="background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url('{% static 'img/school-bg.jpg' %}');">
     <div class="container">
         <div class="hero-content">
             <div class="hero-copy">
                 <h1>Welcome to SchoolForms</h1>
                 <p>Request official school documents online, easily and quickly</p>
-                <a href="{% url 'form_list' %}" class="btn btn-primary btn-large requires-auth">
-                    <i class="fas fa-file-alt"></i> Browse Forms
-                </a>
+                <div class="hero-actions">
+                    <a href="{% url 'form_list' %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-file-alt"></i> Browse Forms
+                    </a>
+                </div>
             </div>
-            <!-- hero visual removed — background image will be used instead -->
         </div>
     </div>
 </div>
 
-<section class="stats-section">
+<section class="stats-section" style="margin-top: 2rem;">
     <div class="container">
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-file-alt"></i>
+                    <i class="fas fa-clock"></i>
                 </div>
                 <div class="stat-content">
-                    <h3>{{ total_forms }}</h3>
-                    <p>Available Forms</p>
+                    <h3>{{ user_pending_count|default:0 }}</h3>
+                    <p>My Pending</p>
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ user_processing_count|default:0 }}</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-double"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ user_completed_count|default:0 }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file-invoice"></i>
                 </div>
                 <div class="stat-content">
                     <h3>{{ total_requests }}</h3>
                     <p>Total Requests</p>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-bolt"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>24 hrs</h3>
-                    <p>Average Processing</p>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>100%</h3>
-                    <p>User Satisfaction</p>
                 </div>
             </div>
         </div>

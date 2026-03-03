@@ -31,6 +31,9 @@
             <div class="form-group">
                 <label for="id_password">Password</label>
                 <input type="password" name="password" id="id_password" class="form-control" required>
+                <div class="field-footer mt-1" style="display: flex; justify-content: flex-end;">
+                    <a href="{% url 'password_reset' %}" class="text-small">Forgot Password?</a>
+                </div>
             </div>
             <div class="form-actions form-actions-center">
                 <button type="submit" class="btn btn-primary btn-compact"><i class="fas fa-unlock-alt"></i>
