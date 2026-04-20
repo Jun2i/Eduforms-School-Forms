@@ -18,7 +18,7 @@ import qrcode
 import base64
 from .utils import (generate_request_receipt, 
                      send_request_confirmation_email, send_request_approval_email, 
-                     send_request_rejection_email)
+                     send_request_rejection_email, send_registration_email)
 from io import BytesIO
 
 def staff_signup(request):
@@ -27,6 +27,11 @@ def staff_signup(request):
         form = StaffSignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
+            try:
+                send_registration_email(user)
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Email error: {e}")
             auth_login(request, user)
             messages.success(request, 'Staff account created successfully.')
             return redirect('home')
@@ -40,8 +45,6 @@ def staff_signup(request):
 def home(request):
     """Public home page"""
     if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect('admin_dashboard')
         return redirect('student_dashboard')
     
     forms = Form.objects.filter(is_active=True)[:6]
@@ -55,32 +58,59 @@ def home(request):
 @login_required(login_url='login')
 def student_dashboard(request):
     """Student dashboard showing personalized content"""
-    if request.user.is_staff:
-        return redirect('admin_dashboard')
-        
     forms = Form.objects.filter(is_active=True)[:6]
     
     # Calendar Events
     calendar_events = []
-    user_requests = FormRequest.objects.filter(
-        student=request.user, 
-        expected_release_date__isnull=False
-    ).exclude(status='rejected')
+    
+    if request.user.is_staff:
+        user_requests = FormRequest.objects.exclude(status='rejected').select_related('student', 'form')
+        total_requests_count = FormRequest.objects.count()
+    else:
+        user_requests = FormRequest.objects.filter(student=request.user).exclude(status='rejected').select_related('form')
+        total_requests_count = FormRequest.objects.filter(student=request.user).count()
     
     for req in user_requests:
+        status_display = "Released" if req.status == 'completed' else req.get_status_display()
+
+        
+        # Determine event date based on status
+        if req.status == 'completed':
+            date_val = req.completed_at.date() if req.completed_at else req.expected_release_date
+            bg_color = '#2ecc71' # Green
+        elif req.status in ['approved', 'processing']:
+            date_val = req.expected_release_date
+            bg_color = '#3498db' # Blue
+        else: # pending
+            date_val = req.requested_at.date()
+            bg_color = '#f1c40f' # Yellow
+            
+        event_title = f"{req.form.name} ({status_display})"
+        if request.user.is_staff:
+            student_name = req.student.get_full_name() or req.student.username
+            event_title = f"{req.form.name} - {student_name} ({status_display})"
+            
         calendar_events.append({
-            'title': f"{req.form.name} ({req.get_status_display()})",
-            'start': req.expected_release_date.strftime('%Y-%m-%d'),
+            'title': event_title,
+            'start': date_val.strftime('%Y-%m-%d') if date_val else req.requested_at.strftime('%Y-%m-%d'),
             'url': f"/requests/{req.pk}/",
-            'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
-            'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
+            'backgroundColor': bg_color,
+            'borderColor': bg_color,
+            'extendedProps': {
+                'formName': req.form.name,
+                'requestDate': req.requested_at.strftime('%B %d, %Y'),
+                'acceptedDate': req.approved_at.strftime('%B %d, %Y') if req.approved_at else 'N/A',
+                'releaseDate': req.expected_release_date.strftime('%B %d, %Y') if req.expected_release_date else 'N/A',
+                'status': status_display,
+                'requestee': req.student.get_full_name() or req.student.username
+            }
         })
             
     import json
     context = {
         'featured_forms': forms,
         'total_forms': Form.objects.filter(is_active=True).count(),
-        'total_requests': FormRequest.objects.filter(student=request.user).count(),
+        'total_requests': total_requests_count,
         'calendar_events': json.dumps(calendar_events),
     }
     return render(request, 'RequestForms/home.html', context)
@@ -541,6 +571,11 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
+            try:
+                send_registration_email(user)
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Email error: {e}")
             auth_login(request, user)
             messages.success(request, 'Account created and logged in.')
             return redirect('home')
@@ -561,9 +596,7 @@ def logout_view(request):
 def unified_login(request):
     """Authenticate using ID Number (can be username or roll_number) for both Students and Staff"""
     if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect('admin_dashboard')
-        return redirect('home')
+        return redirect('student_dashboard')
 
     if request.method == 'POST':
         identifier = request.POST.get('student_id', '').strip()
@@ -609,8 +642,6 @@ def unified_login(request):
                 messages.success(request, f'Welcome back, {user.first_name or user.username}!')
                 
                 # Role-based redirection
-                if user.is_staff or user.is_superuser:
-                    return redirect('admin_dashboard')
                 return redirect('student_dashboard')
         else:
             messages.error(request, 'Invalid ID Number or Password')
@@ -641,18 +672,38 @@ def admin_dashboard(request):
     
     # Calendar Events for Admin
     calendar_events = []
-    admin_events_source = FormRequest.objects.filter(
-        expected_release_date__isnull=False
-    ).exclude(status='rejected').select_related('student', 'form')
+    admin_events_source = FormRequest.objects.exclude(status='rejected').select_related('student', 'form')
     
     for req in admin_events_source:
+        status_display = "Released" if req.status == 'completed' else req.get_status_display()
+
         student_name = req.student.get_full_name() or req.student.username
+        
+        # Determine event date based on status
+        if req.status == 'completed':
+            date_val = req.completed_at.date() if req.completed_at else req.expected_release_date
+            bg_color = '#2ecc71' # Green
+        elif req.status in ['approved', 'processing']:
+            date_val = req.expected_release_date
+            bg_color = '#3498db' # Blue
+        else: # pending
+            date_val = req.requested_at.date()
+            bg_color = '#f1c40f' # Yellow
+
         calendar_events.append({
-            'title': f"{req.form.name} - {student_name} ({req.get_status_display()})",
-            'start': req.expected_release_date.strftime('%Y-%m-%d'),
+            'title': f"{req.form.name} - {student_name} ({status_display})",
+            'start': date_val.strftime('%Y-%m-%d') if date_val else req.requested_at.strftime('%Y-%m-%d'),
             'url': f"/requests/{req.pk}/",
-            'backgroundColor': '#2ecc71' if req.status == 'completed' else '#3498db',
-            'borderColor': '#2ecc71' if req.status == 'completed' else '#3498db'
+            'backgroundColor': bg_color,
+            'borderColor': bg_color,
+            'extendedProps': {
+                'formName': req.form.name,
+                'requestDate': req.requested_at.strftime('%B %d, %Y'),
+                'acceptedDate': req.approved_at.strftime('%B %d, %Y') if req.approved_at else 'N/A',
+                'releaseDate': req.expected_release_date.strftime('%B %d, %Y') if req.expected_release_date else 'N/A',
+                'status': status_display,
+                'requestee': student_name
+            }
         })
             
     import json
@@ -905,6 +956,10 @@ def complete_request(request, pk):
                 form_request.notes += f"\n\n[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
             else:
                 form_request.notes = f"[Admin - {timezone.now().strftime('%Y-%m-%d %H:%M')}]: {admin_notes}"
+        
+        if 'completed_document' in request.FILES:
+            form_request.completed_document = request.FILES['completed_document']
+            
         form_request.save()
         
         # In a real system, we would send an email here.

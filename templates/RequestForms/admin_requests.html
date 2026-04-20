@@ -147,14 +147,10 @@
                         </div>
                         {% elif form_request.status == 'processing' %}
                         <div class="request-actions">
-                            <form method="post" action="{% url 'complete_request' form_request.pk %}"
-                                style="display: inline;">
-                                {% csrf_token %}
-                                <input type="hidden" name="next" value="admin_requests">
-                                <button type="submit" class="btn btn-small btn-success">
-                                    <i class="fas fa-check-double"></i> Mark as Completed
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-small btn-success"
+                                onclick="showCompleteModal({{ form_request.pk }}, '{{ form_request.student.get_full_name|default:form_request.student.username|escapejs }}')">
+                                <i class="fas fa-check-double"></i> Mark as Completed
+                            </button>
                         </div>
                         {% endif %}
                     </div>
@@ -263,6 +259,39 @@
     </div>
 </div>
 
+<!-- Complete Modal -->
+<div id="completeModal" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('completeModal')">&times;</button>
+            <div class="modal-body">
+                <h2><i class="fas fa-check-double" style="color: var(--success-color);"></i> Mark as Completed</h2>
+                <p id="completeMessage"></p>
+                <form id="completeForm" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="admin_requests">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="modal_completed_document">Upload Completed Form (Optional)</label>
+                        <input type="file" name="completed_document" id="modal_completed_document" class="form-control" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="form-group">
+                        <label for="complete_notes">Notes (Optional)</label>
+                        <textarea name="admin_notes" id="complete_notes" class="form-control" rows="3"
+                            placeholder="Add any final notes..."></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('completeModal')">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check-double"></i> Confirm Completion
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script>
     function showAcceptModal(requestId, studentName) {
@@ -281,6 +310,12 @@
         document.getElementById('processMessage').textContent = `Mark the request from ${studentName} as being processed?`;
         document.getElementById('processForm').action = `/manage/requests/${requestId}/process/`;
         document.getElementById('processModal').classList.add('open');
+    }
+
+    function showCompleteModal(requestId, studentName) {
+        document.getElementById('completeMessage').textContent = `Mark the request from ${studentName} as completed?`;
+        document.getElementById('completeForm').action = `/manage/requests/${requestId}/complete/`;
+        document.getElementById('completeModal').classList.add('open');
     }
 
 

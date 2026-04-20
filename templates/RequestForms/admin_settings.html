@@ -32,16 +32,7 @@
 
         <!-- Settings Form -->
         <div style="flex: 1;">
-            {% if messages %}
-            <div style="margin-bottom: 20px;">
-                {% for message in messages %}
-                <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}" style="display: flex; align-items: flex-start; gap: 10px; padding: 15px;">
-                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}" style="flex-shrink: 0; margin-top: 2px;"></i>
-                    <span>{{ message }}</span>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
+
 
             <form method="post" enctype="multipart/form-data" class="admin-form">
                 {% csrf_token %}

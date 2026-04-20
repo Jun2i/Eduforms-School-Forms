@@ -81,6 +81,7 @@ class FormRequest(models.Model):
     requested_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    completed_document = models.FileField(upload_to='completed_forms/', null=True, blank=True, help_text="The requested completed form")
     expected_release_date = models.DateField(null=True, blank=True, help_text="Estimated date when the document will be ready")
     notes = models.TextField(blank=True, help_text="Admin remarks or release instructions")
     reason_for_request = models.TextField(blank=True)

@@ -210,6 +210,26 @@ def send_request_rejection_email(form_request):
         [form_request.student.email]
     )
 
+
+def send_registration_email(user):
+    """
+    Sends a welcome email to the user upon registration.
+    """
+    if not user.email:
+        return False
+        
+    context = {
+        'full_name': user.get_full_name() or user.username,
+        'username': user.username,
+    }
+    
+    return send_school_email(
+        'RequestForms/emails/welcome_subject.txt',
+        'RequestForms/emails/welcome_email.html',
+        context,
+        [user.email]
+    )
+
 def generate_forms_catalog(forms):
     """
     Generates a PDF catalog of all available forms.

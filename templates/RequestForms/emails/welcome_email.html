@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Welcome to {{ school_name }}!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #4f46e5;
+            margin-bottom: 20px;
+        }
+        .school-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4f46e5;
+            margin: 0;
+        }
+        .content {
+            background-color: #f9fafb;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .details-box {
+            background-color: #ffffff;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .detail-row {
+            margin: 10px 0;
+        }
+        .label {
+            font-weight: bold;
+            color: #6b7280;
+            display: inline-block;
+            width: 120px;
+        }
+        .value {
+            color: #111827;
+            font-weight: 500;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #4f46e5;
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="school-name">{{ school_name }}</h1>
+        <p style="margin: 5px 0 0 0; color: #6b7280;">Student Document Request System</p>
+    </div>
+
+    <div class="content">
+        <p class="greeting">Hello {{ full_name }},</p>
+        
+        <p>Welcome to <strong>{{ school_name }}'s</strong> Document Request System! Your account has been successfully created.</p>
+        
+        <p>You can now request official school documents online, track the status of your requests, and be notified when they are ready.</p>
+
+        <div class="details-box">
+            <div class="detail-row">
+                <span class="label">Your ID:</span>
+                <span class="value">{{ username }}</span>
+            </div>
+            {% if password %}
+            <div class="detail-row">
+                <span class="label">Password:</span>
+                <span class="value">{{ password }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{ site_url }}" class="btn">Log in to your Dashboard</a>
+        </div>
+        
+        <p style="margin-top: 30px;">If you have any questions, feel free to contact us at <strong>{{ registrar_contact }}</strong>.</p>
+    </div>
+
+    <div class="footer">
+        <p>This is an automated message. Please do not reply directly to this email.</p>
+        <p>&copy; {% now "Y" %} {{ school_name }}. All rights reserved.</p>
+        <p>{{ school_address }}</p>
+    </div>
+</body>
+</html>

@@ -226,6 +226,10 @@ class SignUpForm(UserCreationForm):
         'class': 'form-control',
         'placeholder': 'Student ID'
     }))
+    email = django_forms.EmailField(required=True, widget=django_forms.EmailInput(attrs={
+        'class': 'form-control',
+        'placeholder': 'Email Address'
+    }))
 
     class Meta:
         model = User
@@ -261,6 +265,7 @@ class SignUpForm(UserCreationForm):
         user = super().save(commit=False)
         roll = self.cleaned_data['student_id']
         name = self.cleaned_data['full_name']
+        email = self.cleaned_data.get('email', '')
         
         # Split full name into first and last name
         name_parts = name.strip().split(' ', 1)
@@ -270,6 +275,7 @@ class SignUpForm(UserCreationForm):
             
         # Use roll_number as the username to satisfy Django's User model and existing login logic
         user.username = roll
+        user.email = email
         
         if commit:
             with transaction.atomic():
@@ -288,6 +294,10 @@ class StaffSignUpForm(UserCreationForm):
         'class': 'form-control',
         'placeholder': 'Staff ID'
     }))
+    email = django_forms.EmailField(required=True, widget=django_forms.EmailInput(attrs={
+        'class': 'form-control',
+        'placeholder': 'Email Address'
+    }))
 
     class Meta:
         model = User
@@ -303,11 +313,13 @@ class StaffSignUpForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         name = self.cleaned_data['full_name']
+        email = self.cleaned_data.get('email', '')
         name_parts = name.strip().split(' ', 1)
         user.first_name = name_parts[0]
         if len(name_parts) > 1:
             user.last_name = name_parts[1]
         
+        user.email = email
         user.is_staff = True
         if commit:
             user.save()

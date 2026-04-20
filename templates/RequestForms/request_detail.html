@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Request Details{% endblock %}
 
@@ -46,6 +46,79 @@
                             <div class="info-item">
                                 <label>Date Submitted</label>
                                 <p>{{ form_request.requested_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--bg-light); border-radius: var(--border-radius-lg); padding: 1.5rem; border: 1px solid var(--border-color); margin-top: 1rem;">
+                            <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem; color: var(--primary-color); display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user-circle"></i> Requestee Information
+                            </h3>
+                            
+                            <!-- Personal Information -->
+                            <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Personal Details</h4>
+                            <div class="info-grid" style="margin-bottom: 1.5rem;">
+                                <div class="info-item">
+                                    <label>First Name</label>
+                                    <p>{{ form_request.student.first_name|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Last Name</label>
+                                    <p>{{ form_request.student.last_name|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Middle Name</label>
+                                    <p>{{ form_request.student.student_profile.middle_name|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>ID / Roll Number</label>
+                                    <p>{{ form_request.student.student_profile.roll_number|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Date of Birth</label>
+                                    <p>{{ form_request.student.student_profile.date_of_birth|date:"M d, Y"|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Gender</label>
+                                    <p>{{ form_request.student.student_profile.gender|default:"N/A" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Academic & Contact -->
+                            <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Academic & Contact</h4>
+                            <div class="info-grid" style="margin-bottom: 1.5rem;">
+                                <div class="info-item">
+                                    <label>Program / Year / Section</label>
+                                    <p>{{ form_request.student.student_profile.class_section|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Email</label>
+                                    <p>{{ form_request.student.email|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Phone</label>
+                                    <p>{{ form_request.student.student_profile.phone|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item" style="grid-column: span 2;">
+                                    <label>Address</label>
+                                    <p>{{ form_request.student.student_profile.address|default:"N/A" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Guardian Information -->
+                            <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Guardian Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Guardian Name</label>
+                                    <p>{{ form_request.student.student_profile.guardian_name|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Relationship</label>
+                                    <p>{{ form_request.student.student_profile.guardian_relationship|default:"N/A" }}</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Guardian Contact</label>
+                                    <p>{{ form_request.student.student_profile.guardian_contact|default:"N/A" }}</p>
+                                </div>
                             </div>
                         </div>
 
@@ -157,7 +230,7 @@
 
                 {% if form_request.status == 'completed' %}
                 <div class="request-actions">
-                    <a href="{{ form_request.form.document.url }}" download class="btn btn-primary btn-large">
+                    <a href="{% if form_request.completed_document %}{{ form_request.completed_document.url }}{% else %}{{ form_request.form.document.url }}{% endif %}" download class="btn btn-primary btn-large">
                         <i class="fas fa-download"></i> Download Form
                     </a>
                     <a href="{% url 'download_receipt' form_request.pk %}" class="btn btn-outline btn-large">
@@ -246,7 +319,7 @@
                         {% if form_request.status == 'processing' %}
                         <!-- Complete Form -->
                         <form method="post" action="{% url 'complete_request' form_request.pk %}"
-                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--success-color);">
+                            style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--border-radius-lg); border: 2px solid var(--success-color);" enctype="multipart/form-data">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="request_detail">
                             <h4 style="color: var(--success-color); margin-bottom: 1rem;">
@@ -254,6 +327,15 @@
                             </h4>
                             <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">Confirm that the document is
                                 ready for the student.</p>
+                            <div class="form-group" style="margin-bottom: 1rem;">
+                                <label for="completed_document">Upload Completed Form (Optional)</label>
+                                <input type="file" name="completed_document" id="completed_document" class="form-control" accept=".pdf,.doc,.docx">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label for="complete_notes">Notes (Optional)</label>
+                                <textarea name="admin_notes" id="complete_notes" class="form-control" rows="3"
+                                    placeholder="Add any final notes..."></textarea>
+                            </div>
                             <button type="submit" class="btn btn-success" style="width: 100%;">
                                 <i class="fas fa-check-double"></i> Confirm Completion
                             </button>

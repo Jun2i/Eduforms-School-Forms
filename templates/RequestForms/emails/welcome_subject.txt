@@ -1,0 +1,1 @@
+Welcome to {{ school_name }}!

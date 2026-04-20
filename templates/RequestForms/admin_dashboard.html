@@ -175,6 +175,59 @@
         </div>
     </section>
 
+    <!-- Event Details Modal (Admin) -->
+    <div id="eventModal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <button class="modal-close" aria-label="Close" onclick="closeEventModal()">&times;</button>
+                <div class="modal-body">
+                    <div class="modal-header-with-icon" style="text-align: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-file-invoice fa-3x" style="color: var(--primary-color);"></i>
+                        <h2 id="modalEventTitle" style="margin-top: 1rem;">Request Details</h2>
+                    </div>
+                    
+                    <div class="request-details-grid" style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Form Name</label>
+                            <span id="modalFormName" style="font-size: 1.1rem; font-weight: 500;"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Requestee Name</label>
+                            <span id="modalRequesteeName"></span>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="detail-item">
+                                <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Request Date</label>
+                                <span id="modalRequestDate"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Accepted Date</label>
+                                <span id="modalAcceptedDate"></span>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="detail-item">
+                                <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Release Date</label>
+                                <span id="modalReleaseDate"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label style="font-weight: 600; color: #666; font-size: 0.85rem; display: block;">Status</label>
+                                <span id="modalStatus" class="status-badge"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-actions" style="margin-top: 2rem; justify-content: center;">
+                        <a href="#" id="modalViewDetailBtn" class="btn btn-primary">Manage Request</a>
+                        <button type="button" class="btn btn-outline" onclick="closeEventModal()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FullCalendar Dependencies -->
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
     <script>
@@ -193,17 +246,59 @@
                     themeSystem: 'standard',
                     height: 'auto',
                     events: events,
-                    eventClick: function (info) {
-                        if (info.event.url) {
-                            window.location.href = info.event.url;
-                            info.jsEvent.preventDefault();
-                        }
-                    }
-                });
-                calendar.render();
+                eventClick: function (info) {
+                    info.jsEvent.preventDefault();
+                    var props = info.event.extendedProps;
+                    
+                    document.getElementById('modalFormName').textContent = props.formName;
+                    document.getElementById('modalRequesteeName').textContent = props.requestee;
+                    document.getElementById('modalRequestDate').textContent = props.requestDate;
+                    document.getElementById('modalAcceptedDate').textContent = props.acceptedDate;
+                    document.getElementById('modalReleaseDate').textContent = props.releaseDate;
+                    document.getElementById('modalStatus').textContent = props.status;
+                    
+                    // Set status badge class
+                    var statusEl = document.getElementById('modalStatus');
+                    statusEl.className = 'status-badge status-' + props.status.toLowerCase();
+                    
+                    document.getElementById('modalViewDetailBtn').href = info.event.url;
+                    
+                    openEventModal();
+                }
+            });
+            calendar.render();
+        }
+    });
+
+    function openEventModal() {
+        const modal = document.getElementById('eventModal');
+        if (modal) {
+            modal.classList.remove('closing');
+            modal.setAttribute('aria-hidden', 'false');
+            modal.classList.add('open');
+        }
+    }
+
+    function closeEventModal() {
+        const modal = document.getElementById('eventModal');
+        if (modal && modal.classList.contains('open')) {
+            modal.classList.add('closing');
+            const modalContent = modal.querySelector('.modal-content');
+            if (modalContent) {
+                const onAnimEnd = function(e) {
+                    if (e.target !== modalContent) return;
+                    modal.classList.remove('open', 'closing');
+                    modal.setAttribute('aria-hidden', 'true');
+                    modalContent.removeEventListener('animationend', onAnimEnd);
+                };
+                modalContent.addEventListener('animationend', onAnimEnd);
+            } else {
+                modal.classList.remove('open', 'closing');
+                modal.setAttribute('aria-hidden', 'true');
             }
-        });
-    </script>
+        }
+    }
+</script>
     {% endif %}
 </div>
 {% endblock %}
